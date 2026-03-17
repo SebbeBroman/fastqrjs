@@ -1,4 +1,4 @@
-# Contributing to fast-qr-js
+# Contributing to fastqrjs
 
 ## Requirements
 
@@ -18,7 +18,7 @@ bun install
 ## Project Structure
 
 ```
-fast-qr-js/
+fastqrjs/
 ├── src/              # TypeScript wrapper (auto-detects native vs WASM)
 ├── napi/             # NAPI-RS native Node.js bindings
 │   └── src/lib.rs    # Rust source for native bindings

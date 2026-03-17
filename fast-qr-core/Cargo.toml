@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 description = "Core QR code functionality shared between napi and wasm"
 license = "MIT"
-repository = "https://github.com/SebbeBroman/fast-qr-js"
+repository = "https://github.com/SebbeBroman/fastqrjs"
 
 [dependencies]
 fast_qr = { version = "0.13" }

@@ -1,5 +1,5 @@
 {
-  "name": "fast-qr-js",
+  "name": "fastqrjs",
   "version": "0.0.1",
   "description": "Fast QR code generator with native/WASM fallback support",
   "main": "./dist/index.js",
@@ -36,10 +36,16 @@
     "generate-examples": "bun run scripts/generate-examples.ts",
     "clean": "cargo clean && rm -rf dist napi/pkg napi/*.node wasm/pkg wasm/*.wasm node_modules bun.lockb"
   },
-  "keywords": ["qr", "qrcode", "fast", "napi", "wasm"],
+  "keywords": [
+    "qr",
+    "qrcode",
+    "fast",
+    "napi",
+    "wasm"
+  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/SebbeBroman/fast-qr-js.git"
+    "url": "https://github.com/SebbeBroman/fastqrjs.git"
   },
   "license": "MIT",
   "devDependencies": {

@@ -3,11 +3,17 @@
   "description": "WASM bindings for fast_qr using wasm-bindgen",
   "main": "index.js",
   "types": "index.d.ts",
-  "files": ["index.js", "index.d.ts", "*.wasm"],
-  "sideEffects": ["./index.js"],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "*.wasm"
+  ],
+  "sideEffects": [
+    "./index.js"
+  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/SebbeBroman/fast-qr-js.git",
+    "url": "https://github.com/SebbeBroman/fastqrjs.git",
     "directory": "wasm"
   },
   "license": "MIT",

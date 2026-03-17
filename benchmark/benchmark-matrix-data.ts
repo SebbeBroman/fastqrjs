@@ -8,7 +8,7 @@ const wasm = wasmModule;
 
 const testContent = "https://fastqrjs.com";
 
-console.log("=== Matrix/Data Comparison: fast-qr-js vs qrcode ===\n");
+console.log("=== Matrix/Data Comparison: fastqrjs vs qrcode ===\n");
 
 bench("Matrix - qrcode (npm)", async () => {
   // qrcode doesn't have a direct matrix API, so we use toString with minimal processing
@@ -49,5 +49,7 @@ bench("Unicode - WASM", () => {
 await run();
 
 console.log("\n=== Summary ===");
-console.log("Matrix/Data operations are fastest - just QR generation without encoding");
+console.log(
+  "Matrix/Data operations are fastest - just QR generation without encoding",
+);
 console.log("qrcode npm uses pure JS, fast-qr uses Rust (native/WASM)");

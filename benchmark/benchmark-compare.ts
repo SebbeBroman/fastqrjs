@@ -1,10 +1,14 @@
 import { bench, run } from "mitata";
 import QRCode from "qrcode";
-import { generateQrSvg, generateQrPng, generateQrPngDataUri } from "../napi/index";
+import {
+  generateQrSvg,
+  generateQrPng,
+  generateQrPngDataUri,
+} from "../napi/index";
 
 const testContent = "https://fastqrjs.com";
 
-console.log("=== Benchmark: fast-qr-js vs qrcode (npm) ===\n");
+console.log("=== Benchmark: fastqrjs vs qrcode (npm) ===\n");
 
 // qrcode npm package - toBuffer (PNG generation)
 bench("qrcode (npm) - toBuffer", async () => {
@@ -15,8 +19,8 @@ bench("qrcode (npm) - toBuffer", async () => {
   });
 });
 
-// fast-qr-js native - PNG generation (scale ~20 for ~200px)
-bench("fast-qr-js (native) - generateQrPng", () => {
+// fastqrjs native - PNG generation (scale ~20 for ~200px)
+bench("fastqrjs (native) - generateQrPng", () => {
   generateQrPng(testContent, { scale: 20, quietZone: 4 });
 });
 
@@ -29,8 +33,8 @@ bench("qrcode (npm) - toString (SVG)", async () => {
   });
 });
 
-// fast-qr-js native - SVG generation
-bench("fast-qr-js (native) - generateQrSvg", () => {
+// fastqrjs native - SVG generation
+bench("fastqrjs (native) - generateQrSvg", () => {
   generateQrSvg(testContent, { margin: 4 });
 });
 
@@ -43,13 +47,13 @@ bench("qrcode (npm) - toDataURL", async () => {
   });
 });
 
-// fast-qr-js native - data URI generation
-bench("fast-qr-js (native) - generateQrPngDataUri", () => {
+// fastqrjs native - data URI generation
+bench("fastqrjs (native) - generateQrPngDataUri", () => {
   generateQrPngDataUri(testContent, { scale: 20, quietZone: 4 });
 });
 
 await run();
 
 console.log("\n=== Summary ===");
-console.log("fast-qr-js uses Rust native bindings for maximum performance.");
+console.log("fastqrjs uses Rust native bindings for maximum performance.");
 console.log("qrcode is a pure JavaScript implementation.");

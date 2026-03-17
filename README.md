@@ -1,4 +1,4 @@
-# fast-qr-js
+# fastqrjs
 
 Fast QR code generation in JavaScript with native Node.js bindings, WebAssembly support, and advanced styling options.
 
@@ -17,11 +17,11 @@ Fast QR code generation in JavaScript with native Node.js bindings, WebAssembly 
 ## Installation
 
 ```bash
-npm install fast-qr-js
+npm install fastqrjs
 # or
-yarn add fast-qr-js
+yarn add fastqrjs
 # or
-bun add fast-qr-js
+bun add fastqrjs
 ```
 
 ## Quick Start
@@ -31,7 +31,7 @@ bun add fast-qr-js
 The `generateSvg()` function handles everything from simple black-and-white QR codes to fully styled ones with gradients and custom shapes:
 
 ```typescript
-import { generateSvg, generateDataUri, generateQRMatrix } from 'fast-qr-js';
+import { generateSvg, generateDataUri, generateQRMatrix } from 'fastqrjs';
 
 // Simple SVG (default square modules, black/white)
 const svg = await generateSvg('https://fastqrjs.com');
@@ -94,7 +94,7 @@ import {
   generateQrPng, 
   generateQrPngDataUri, 
   generateQrMatrix 
-} from 'fast-qr-js/napi';
+} from 'fastqrjs/napi';
 
 // All functions are synchronous
 const svg = generateQrSvg('https://fastqrjs.com', { shape: 'square' });
@@ -114,7 +114,7 @@ import init, {
   generate_qr_styled_svg,
   generate_qr_png, 
   generate_qr_matrix 
-} from 'fast-qr-js/wasm';
+} from 'fastqrjs/wasm';
 
 await init();
 
@@ -442,7 +442,7 @@ await generateSvg('Hello 🌍 世界');
 For JPEG or WebP formats, use the SVG output with a conversion library:
 
 ```typescript
-import { generateSvg } from 'fast-qr-js';
+import { generateSvg } from 'fastqrjs';
 import { Resvg } from '@resvg/resvg-js';  // or similar
 
 const svg = await generateSvg('https://fastqrjs.com');
@@ -490,28 +490,28 @@ All benchmarks run on Apple M1 Pro, Bun 1.3.10 runtime.
 
 ### vs `qrcode` npm package (Pure JavaScript)
 
-| Operation | fast-qr-js (native) | qrcode (npm) | Speedup |
+| Operation | fastqrjs (native) | qrcode (npm) | Speedup |
 |-----------|---------------------|--------------|---------|
 | **SVG** | 61 µs | 86 µs | **1.4× faster** |
 | **PNG Buffer** | 352 µs | 2.58 ms | **7.3× faster** |
 | **Data URI** | 380 µs | 2.54 ms | **6.7× faster** |
 
-### PNG Scale Comparison: fast-qr-js vs qrcode
+### PNG Scale Comparison: fastqrjs vs qrcode
 
-| Scale | fast-qr-js (native) | qrcode (npm) | Speedup |
+| Scale | fastqrjs (native) | qrcode (npm) | Speedup |
 |-------|---------------------|--------------|---------|
 | 1 (29×29px) | 39 µs | 265 µs | **6.8× faster** |
 | 4 (116×116px) | 54 µs | 973 µs | **18× faster** |
 | 10 (290×290px) | 119 µs | 4.82 ms | **40× faster** |
 | 20 (580×580px) | 348 µs | 17.82 ms | **51× faster** |
 
-The performance advantage increases dramatically with output size due to fast-qr-js's optimized Rust-based PNG encoder.
+The performance advantage increases dramatically with output size due to fastqrjs's optimized Rust-based PNG encoder.
 
 ### Styled QR Code Comparison
 
 Comparison with `@loskir/styled-qr-code-node` for styled SVG generation:
 
-| Style | fast-qr-js (NAPI) | styled-qr-code-node | Speedup |
+| Style | fastqrjs (NAPI) | styled-qr-code-node | Speedup |
 |-------|-------------------|---------------------|---------|
 | Square dots | 68 µs | 2.28 ms | **33× faster** |
 | Rounded dots | 83 µs | 13.28 ms | **160× faster** |
@@ -561,7 +561,7 @@ bun run clean
 ## Architecture
 
 ```
-fast-qr-js/
+fastqrjs/
 ├── src/                  # TypeScript wrapper (auto-detection)
 ├── napi/                 # NAPI-RS native Node.js bindings
 ├── wasm/                 # WebAssembly bindings

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-echo "🚀 Building fast-qr-js..."
+echo "🚀 Building fastqrjs..."
 
 # Check if bun is available
 if ! command -v bun &> /dev/null; then
@@ -43,6 +43,6 @@ echo ""
 echo "✅ Build complete!"
 echo ""
 echo "Structure:"
-echo "  - fast-qr-js          - Auto-detecting wrapper"
-echo "  - fast-qr-js/napi     - Native Node.js bindings"
-echo "  - fast-qr-js/wasm     - WebAssembly for browsers"
+echo "  - fastqrjs          - Auto-detecting wrapper"
+echo "  - fastqrjs/napi     - Native Node.js bindings"
+echo "  - fastqrjs/wasm     - WebAssembly for browsers"

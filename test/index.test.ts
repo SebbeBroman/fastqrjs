@@ -1,16 +1,16 @@
 import { describe, it, expect } from "bun:test";
-import { 
+import {
   generateSvg,
   generatePng,
   generateDataUri,
   generateQRMatrix,
   generateQRData,
-  generateQRUnicode 
+  generateQRUnicode,
 } from "../src/index";
 
 const testContent = "https://fastqrjs.com";
 
-describe("fast-qr-js unified API", () => {
+describe("fastqrjs unified API", () => {
   describe("generateSvg", () => {
     it("should generate basic SVG", async () => {
       const svg = await generateSvg(testContent);
@@ -32,8 +32,8 @@ describe("fast-qr-js unified API", () => {
         width: 200,
         dots: {
           type: "rounded",
-          color: "#000000"
-        }
+          color: "#000000",
+        },
       });
       expect(svg).toContain("<svg");
     });
