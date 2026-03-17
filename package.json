@@ -20,8 +20,13 @@
   },
   "files": [
     "dist/",
-    "napi/",
-    "wasm/"
+    "napi/index.js",
+    "napi/index.d.ts",
+    "napi/package.json",
+    "napi/*.node",
+    "wasm/index.js",
+    "wasm/index.d.ts",
+    "wasm/package.json"
   ],
   "scripts": {
     "build": "./build.sh",
