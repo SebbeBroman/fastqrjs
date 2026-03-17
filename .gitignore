@@ -1,0 +1,50 @@
+/target
+**/target/
+**/*.rs.bk
+Cargo.lock
+
+# Node.js
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build artifacts
+*.node
+*.wasm
+napi/*.node
+wasm/*.wasm
+pkg/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# NAPI-RS
+.docusaurus/
+
+# Test coverage
+coverage/
+*.lcov
+
+# Example output (generated files — only committed SVGs and small PNGs are kept)
+examples/output/
+examples/*.txt
+examples/*.html
+examples/*.js
+examples/ecl-*.svg
+examples/qr-code.png
+examples/scale-10.png
+examples/scale-20.png
+
+# Sub-package lock files
+wasm/bun.lock

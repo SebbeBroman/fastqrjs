@@ -1,0 +1,32 @@
+[package]
+name = "fast-qr-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "WASM bindings for fast_qr"
+license = "MIT"
+repository = "https://github.com/SebbeBroman/fast-qr-js"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
+
+[package.metadata.wasm-pack.profile.dev]
+wasm-opt = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+serde_json = "1.0"
+fast-qr-core = { path = "../fast-qr-core" }
+
+[dependencies.web-sys]
+version = "0.3"
+features = ["console"]
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"

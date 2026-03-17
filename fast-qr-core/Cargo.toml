@@ -1,0 +1,22 @@
+[package]
+name = "fast-qr-core"
+version = "0.1.0"
+edition = "2021"
+description = "Core QR code functionality shared between napi and wasm"
+license = "MIT"
+repository = "https://github.com/SebbeBroman/fast-qr-js"
+
+[dependencies]
+fast_qr = { version = "0.13" }
+base64 = "0.22"
+
+[dev-dependencies]
+criterion = "0.5"
+paste = "1.0.15"
+resvg = "0.47.0"
+rxing = "0.8.5"
+image = "0.25"
+
+[[bench]]
+name = "svg_bench"
+harness = false

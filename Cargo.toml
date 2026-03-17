@@ -1,0 +1,21 @@
+[workspace]
+members = [
+    "fast-qr-core",
+    "napi",
+    "wasm",
+]
+resolver = "2"
+
+[workspace.dependencies]
+base64 = "0.22"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"
+
+[profile.release-wasm]
+inherits = "release"
+opt-level = "z"
+strip = true

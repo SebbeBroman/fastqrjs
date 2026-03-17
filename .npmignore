@@ -1,0 +1,71 @@
+# Tests and benchmarks
+benchmark/
+test/
+
+# Rust build artifacts
+target/
+**/*.rs.bk
+Cargo.lock
+
+# Node.js
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lock
+
+# Build artifacts (only exclude from source dirs, not published dirs)
+target/pkg/
+build/
+
+# Keep compiled binaries in napi/ and wasm/ for publishing
+# *.node and *.wasm are intentionally NOT excluded here
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# NAPI-RS
+.docusaurus/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# GitHub
+.github/
+
+# Documentation (keep README.md)
+CONTRIBUTING.md
+CHANGELOG.md
+LICENSE
+
+# TypeScript source maps (if not needed)
+*.map
+
+# Rust source files (published dirs only have compiled outputs)
+**/src/*.rs
+**/build.rs
+
+# Test coverage
+coverage/
+*.lcov
+
+# Source files (already compiled)
+src/
+
+# Build scripts
+build.sh
+
+# Cargo files
+Cargo.toml
+**/Cargo.toml
+**/Cargo.lock

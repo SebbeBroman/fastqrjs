@@ -1,0 +1,24 @@
+{
+  "version": "0.0.1",
+  "description": "WASM bindings for fast_qr using wasm-bindgen",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "*.wasm"],
+  "sideEffects": ["./index.js"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SebbeBroman/fast-qr-js.git",
+    "directory": "wasm"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "wasm-pack build --target web --out-dir pkg && cp pkg/fast_qr_wasm.js index.js && cp pkg/fast_qr_wasm.d.ts index.d.ts && cp pkg/fast_qr_wasm_bg.wasm .",
+    "build:node": "wasm-pack build --target nodejs --out-dir pkg"
+  },
+  "devDependencies": {
+    "wasm-pack": "^0.14.0"
+  },
+  "trustedDependencies": [
+    "wasm-pack"
+  ]
+}
