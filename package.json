@@ -1,6 +1,6 @@
 {
   "name": "fastqrjs",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Fast QR code generator with native/WASM fallback support",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
