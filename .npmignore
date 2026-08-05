@@ -1,3 +1,6 @@
+# Demo / docs site (not part of the published package)
+site/
+
 # Tests and benchmarks
 benchmark/
 test/

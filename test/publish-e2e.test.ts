@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Server } from "node:http";
 import { ConfigBuilder, runServer } from "verdaccio";
+import { assertWasmJsBinarySync } from "./helpers/assert-wasm-sync";
 
 const root = join(import.meta.dir, "..");
 const wasmBinary = join(root, "wasm", "fast_qr_wasm_bg.wasm");
@@ -176,11 +177,8 @@ describe("publish e2e (verdaccio)", () => {
     }
 
     const installedRoot = join(consumerDir, "node_modules", "fastqrjs");
-    const installedWasm = join(
-      installedRoot,
-      "wasm",
-      "fast_qr_wasm_bg.wasm",
-    );
+    const installedWasmDir = join(installedRoot, "wasm");
+    const installedWasm = join(installedWasmDir, "fast_qr_wasm_bg.wasm");
     expect(existsSync(installedWasm)).toBe(true);
     expect(existsSync(join(installedRoot, "napi"))).toBe(false);
 
@@ -189,22 +187,17 @@ describe("publish e2e (verdaccio)", () => {
     );
     expect(installedFiles.some((f) => f.endsWith(".node"))).toBe(false);
 
-    // web-target glue defaults to fetch(URL); pass bytes so Node/Bun can init.
-    const wasmBytes = await readFile(installedWasm);
-    const wasmEntry = pathToFileURL(
-      join(installedRoot, "wasm", "index.js"),
-    ).href;
-    const wasm = await import(wasmEntry);
-    await wasm.default({
-      module_or_path: wasmBytes.buffer.slice(
-        wasmBytes.byteOffset,
-        wasmBytes.byteOffset + wasmBytes.byteLength,
-      ),
-    });
+    // Symbol sync + instantiate — the browser/WASM publish failure mode.
+    await assertWasmJsBinarySync(installedWasmDir);
 
-    const wasmOptions = new wasm.QROptions();
-    const wasmSvg = wasm.generate_qr_svg("https://fastqrjs.com", wasmOptions);
-    expect(wasmSvg).toContain("<svg");
-    expect(wasmSvg).toContain("</svg>");
+    // Unified entry must fall back to WASM (NAPI is not in the published pack).
+    const mainEntry = pathToFileURL(join(installedRoot, "dist", "index.js")).href;
+    const { generateSvg } = await import(mainEntry);
+    const svg = await generateSvg("https://fastqrjs.com", {
+      shape: "rounded",
+      width: 128,
+    });
+    expect(svg).toContain("<svg");
+    expect(svg).toContain("</svg>");
   }, 120_000);
 });

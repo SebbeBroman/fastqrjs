@@ -77,7 +77,7 @@ export class PngOptions {
     }
     constructor() {
         const ret = wasm.pngoptions_new();
-        this.__wbg_ptr = ret >>> 0;
+        this.__wbg_ptr = ret;
         PngOptionsFinalization.register(this, this.__wbg_ptr, this);
         return this;
     }
@@ -86,14 +86,14 @@ export class PngOptions {
      */
     get quiet_zone() {
         const ret = wasm.pngoptions_quiet_zone(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @returns {number | undefined}
      */
     get scale() {
         const ret = wasm.pngoptions_scale(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @param {string} color
@@ -154,14 +154,14 @@ export class PngOptions {
      */
     get version() {
         const ret = wasm.pngoptions_version(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @returns {number | undefined}
      */
     get width() {
         const ret = wasm.pngoptions_width(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
 }
 if (Symbol.dispose) PngOptions.prototype[Symbol.dispose] = PngOptions.prototype.free;
@@ -239,14 +239,14 @@ export class QROptions {
      */
     get height() {
         const ret = wasm.qroptions_height(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @returns {number | undefined}
      */
     get margin() {
         const ret = wasm.qroptions_margin(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @returns {number | undefined}
@@ -257,7 +257,7 @@ export class QROptions {
     }
     constructor() {
         const ret = wasm.qroptions_new();
-        this.__wbg_ptr = ret >>> 0;
+        this.__wbg_ptr = ret;
         QROptionsFinalization.register(this, this.__wbg_ptr, this);
         return this;
     }
@@ -347,14 +347,14 @@ export class QROptions {
      */
     get version() {
         const ret = wasm.qroptions_version(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @returns {number | undefined}
      */
     get width() {
         const ret = wasm.qroptions_width(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
 }
 if (Symbol.dispose) QROptions.prototype[Symbol.dispose] = QROptions.prototype.free;
@@ -749,14 +749,14 @@ export class StyledQROptions {
      */
     get height() {
         const ret = wasm.styledqroptions_height(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @returns {number | undefined}
      */
     get image_margin() {
         const ret = wasm.styledqroptions_image_margin(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @returns {number | undefined}
@@ -796,7 +796,7 @@ export class StyledQROptions {
      */
     get margin() {
         const ret = wasm.styledqroptions_margin(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @returns {number | undefined}
@@ -807,7 +807,7 @@ export class StyledQROptions {
     }
     constructor() {
         const ret = wasm.styledqroptions_new();
-        this.__wbg_ptr = ret >>> 0;
+        this.__wbg_ptr = ret;
         StyledQROptionsFinalization.register(this, this.__wbg_ptr, this);
         return this;
     }
@@ -1024,14 +1024,14 @@ export class StyledQROptions {
      */
     get version() {
         const ret = wasm.styledqroptions_version(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
     /**
      * @returns {number | undefined}
      */
     get width() {
         const ret = wasm.styledqroptions_width(this.__wbg_ptr);
-        return ret === 0x100000001 ? undefined : ret;
+        return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
     }
 }
 if (Symbol.dispose) StyledQROptions.prototype[Symbol.dispose] = StyledQROptions.prototype.free;
@@ -1211,26 +1211,25 @@ export function generate_qr_unicode(content) {
         wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
     }
 }
-
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
-        __wbg___wbindgen_throw_6ddd609b62940d55: function(arg0, arg1) {
+        __wbg___wbindgen_throw_344f42d3211c4765: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
         },
-        __wbg_new_a70fbab9066b301f: function() {
+        __wbg_new_32b398fb48b6d94a: function() {
             const ret = new Array();
             return addHeapObject(ret);
         },
-        __wbg_new_with_length_825018a1616e9e55: function(arg0) {
+        __wbg_new_with_length_e6785c33c8e4cce8: function(arg0) {
             const ret = new Uint8Array(arg0 >>> 0);
             return addHeapObject(ret);
         },
-        __wbg_push_e87b0e732085a946: function(arg0, arg1) {
+        __wbg_push_d2ae3af0c1217ae6: function(arg0, arg1) {
             const ret = getObject(arg0).push(getObject(arg1));
             return ret;
         },
-        __wbg_set_index_3e4c01e6f6f90d54: function(arg0, arg1, arg2) {
+        __wbg_set_index_0a2d916cd3658df4: function(arg0, arg1, arg2) {
             getObject(arg0)[arg1 >>> 0] = arg2;
         },
         __wbindgen_cast_0000000000000001: function(arg0, arg1) {
@@ -1250,13 +1249,13 @@ function __wbg_get_imports() {
 
 const PngOptionsFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_pngoptions_free(ptr >>> 0, 1));
+    : new FinalizationRegistry(ptr => wasm.__wbg_pngoptions_free(ptr, 1));
 const QROptionsFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_qroptions_free(ptr >>> 0, 1));
+    : new FinalizationRegistry(ptr => wasm.__wbg_qroptions_free(ptr, 1));
 const StyledQROptionsFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_styledqroptions_free(ptr >>> 0, 1));
+    : new FinalizationRegistry(ptr => wasm.__wbg_styledqroptions_free(ptr, 1));
 
 function addHeapObject(obj) {
     if (heap_next === heap.length) heap.push(heap.length + 1);
@@ -1288,8 +1287,7 @@ function getDataViewMemory0() {
 }
 
 function getStringFromWasm0(ptr, len) {
-    ptr = ptr >>> 0;
-    return decodeText(ptr, len);
+    return decodeText(ptr >>> 0, len);
 }
 
 let cachedUint8ArrayMemory0 = null;
@@ -1379,8 +1377,9 @@ if (!('encodeInto' in cachedTextEncoder)) {
 
 let WASM_VECTOR_LEN = 0;
 
-let wasmModule, wasm;
+let wasmModule, wasmInstance, wasm;
 function __wbg_finalize_init(instance, module) {
+    wasmInstance = instance;
     wasm = instance.exports;
     wasmModule = module;
     cachedDataViewMemory0 = null;

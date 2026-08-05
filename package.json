@@ -1,6 +1,6 @@
 {
   "name": "fastqrjs",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Fast QR code generator with native/WASM fallback support",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -33,7 +33,9 @@
     "bench": "bun run benchmark/benchmark.ts",
     "bench:compare": "bun run benchmark/benchmark-compare.ts",
     "generate-examples": "bun run scripts/generate-examples.ts",
-    "clean": "cargo clean && rm -rf dist napi/pkg napi/*.node wasm/pkg wasm/*.wasm node_modules bun.lockb"
+    "site:dev": "bun run --cwd site dev",
+    "site:build": "bun run --cwd site build",
+    "clean": "cargo clean && rm -rf dist napi/pkg napi/*.node wasm/pkg wasm/*.wasm node_modules bun.lockb site/node_modules site/dist"
   },
   "keywords": [
     "qr",
