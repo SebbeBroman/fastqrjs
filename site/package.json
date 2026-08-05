@@ -1,0 +1,31 @@
+{
+  "name": "fastqrjs-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "brand": "bun scripts/generate-brand-assets.js",
+    "predev": "bun scripts/generate-brand-assets.js",
+    "dev": "vite",
+    "prebuild": "bun scripts/generate-brand-assets.js",
+    "build": "vite build && node scripts/prerender.js",
+    "preview": "vite preview --outDir dist/client",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@solidjs/router": "2.0.0-next.14",
+    "@solidjs/web": "2.0.0-beta.31",
+    "fastqrjs": "0.0.3",
+    "marked": "^18.0.0",
+    "qr-code-styling": "^1.9.2",
+    "qrcode": "^1.5.4",
+    "solid-js": "2.0.0-beta.31"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^5.0.0",
+    "vite": "^8.2.0",
+    "vite-plugin-solid": "3.0.0-next.22"
+  }
+}
