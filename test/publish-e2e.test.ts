@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -9,6 +9,10 @@ import { ConfigBuilder, runServer } from "verdaccio";
 
 const root = join(import.meta.dir, "..");
 const wasmBinary = join(root, "wasm", "fast_qr_wasm_bg.wasm");
+const pkg = JSON.parse(await Bun.file(join(root, "package.json")).text()) as {
+  version: string;
+};
+const packageVersion = pkg.version;
 
 type VerdaccioApp = {
   listen: (
@@ -74,7 +78,9 @@ describe("publish e2e (verdaccio)", () => {
       }),
     });
     if (!userRes.ok) {
-      throw new Error(`verdaccio adduser failed: ${userRes.status} ${await userRes.text()}`);
+      throw new Error(
+        `verdaccio adduser failed: ${userRes.status} ${await userRes.text()}`,
+      );
     }
     const { token } = (await userRes.json()) as { token: string };
     if (!token) {
@@ -105,7 +111,7 @@ describe("publish e2e (verdaccio)", () => {
     ]);
   });
 
-  it("publishes, installs, and runs the WASM entry", async () => {
+  it("publishes WASM-only package and runs the WASM entry", async () => {
     const publish = Bun.spawn(
       [
         "npm",
@@ -136,7 +142,11 @@ describe("publish e2e (verdaccio)", () => {
 
     await writeFile(
       join(consumerDir, "package.json"),
-      JSON.stringify({ name: "fastqrjs-consumer", private: true, type: "module" }),
+      JSON.stringify({
+        name: "fastqrjs-consumer",
+        private: true,
+        type: "module",
+      }),
     );
     await writeFile(
       join(consumerDir, ".npmrc"),
@@ -144,7 +154,12 @@ describe("publish e2e (verdaccio)", () => {
     );
 
     const install = Bun.spawn(
-      ["npm", "install", "fastqrjs@0.0.1", `--registry=${registryUrl}`],
+      [
+        "npm",
+        "install",
+        `fastqrjs@${packageVersion}`,
+        `--registry=${registryUrl}`,
+      ],
       {
         cwd: consumerDir,
         stdout: "pipe",
@@ -160,31 +175,36 @@ describe("publish e2e (verdaccio)", () => {
       throw new Error(`npm install failed:\n${installOut}\n${installErr}`);
     }
 
+    const installedRoot = join(consumerDir, "node_modules", "fastqrjs");
     const installedWasm = join(
-      consumerDir,
-      "node_modules",
-      "fastqrjs",
+      installedRoot,
       "wasm",
       "fast_qr_wasm_bg.wasm",
     );
     expect(existsSync(installedWasm)).toBe(true);
+    expect(existsSync(join(installedRoot, "napi"))).toBe(false);
+
+    const installedFiles = readdirSync(installedRoot, { recursive: true }).map(
+      String,
+    );
+    expect(installedFiles.some((f) => f.endsWith(".node"))).toBe(false);
 
     // web-target glue defaults to fetch(URL); pass bytes so Node/Bun can init.
     const wasmBytes = await readFile(installedWasm);
     const wasmEntry = pathToFileURL(
-      join(consumerDir, "node_modules", "fastqrjs", "wasm", "index.js"),
+      join(installedRoot, "wasm", "index.js"),
     ).href;
-    const mod = await import(wasmEntry);
-    await mod.default({
+    const wasm = await import(wasmEntry);
+    await wasm.default({
       module_or_path: wasmBytes.buffer.slice(
         wasmBytes.byteOffset,
         wasmBytes.byteOffset + wasmBytes.byteLength,
       ),
     });
 
-    const options = new mod.QROptions();
-    const svg = mod.generate_qr_svg("https://fastqrjs.com", options);
-    expect(svg).toContain("<svg");
-    expect(svg).toContain("</svg>");
+    const wasmOptions = new wasm.QROptions();
+    const wasmSvg = wasm.generate_qr_svg("https://fastqrjs.com", wasmOptions);
+    expect(wasmSvg).toContain("<svg");
+    expect(wasmSvg).toContain("</svg>");
   }, 120_000);
 });

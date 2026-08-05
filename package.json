@@ -9,10 +9,6 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
-    "./napi": {
-      "import": "./napi/index.js",
-      "types": "./napi/index.d.ts"
-    },
     "./wasm": {
       "import": "./wasm/index.js",
       "types": "./wasm/index.d.ts"
@@ -20,10 +16,6 @@
   },
   "files": [
     "dist/",
-    "napi/index.js",
-    "napi/index.d.ts",
-    "napi/package.json",
-    "napi/*.node",
     "wasm/index.js",
     "wasm/index.d.ts",
     "wasm/package.json",
@@ -37,7 +29,7 @@
     "build:cross": "./scripts/build-cross.sh",
     "test": "bun test test/index.test.ts test/pack.test.ts",
     "test:publish": "bun test test/publish-e2e.test.ts",
-    "prepublishOnly": "bun test",
+    "prepublishOnly": "bun run test",
     "bench": "bun run benchmark/benchmark.ts",
     "bench:compare": "bun run benchmark/benchmark-compare.ts",
     "generate-examples": "bun run scripts/generate-examples.ts",

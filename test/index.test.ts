@@ -1,4 +1,6 @@
 import { describe, it, expect } from "bun:test";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import {
   generateSvg,
   generatePng,
@@ -9,6 +11,10 @@ import {
 } from "../src/index";
 
 const testContent = "https://fastqrjs.com";
+const napiDir = join(import.meta.dir, "..", "napi");
+const hasNativeBinary = readdirSync(napiDir).some((name) =>
+  name.endsWith(".node"),
+);
 
 describe("fastqrjs unified API", () => {
   describe("generateSvg", () => {
@@ -138,4 +144,38 @@ describe("fastqrjs unified API", () => {
       expect(png.length).toBeGreaterThan(0);
     });
   });
+});
+
+describe("fastqrjs/napi module (local optional)", () => {
+  // Native is not published with the main package yet; these only run when
+  // you've built locally via `bun run build:native`.
+  it.skipIf(!hasNativeBinary)(
+    "exports working native bindings",
+    async () => {
+      const napi = await import("../napi/index.js");
+      expect(typeof napi.generateQrSvg).toBe("function");
+      expect(typeof napi.generateQrMatrix).toBe("function");
+      expect(typeof napi.generateQrPng).toBe("function");
+
+      const svg = napi.generateQrSvg(testContent);
+      expect(svg).toContain("<svg");
+      expect(svg).toContain("</svg>");
+
+      const matrix = napi.generateQrMatrix(testContent);
+      expect(Array.isArray(matrix)).toBe(true);
+      expect(matrix.length).toBe(matrix[0].length);
+
+      const png = napi.generateQrPng(testContent, { scale: 4 });
+      expect(png[0]).toBe(0x89);
+      expect(png[1]).toBe(0x50);
+    },
+  );
+
+  it.skipIf(!hasNativeBinary)(
+    "is preferred by the unified API when available",
+    async () => {
+      const svg = await generateSvg(testContent);
+      expect(svg).toContain("<svg");
+    },
+  );
 });

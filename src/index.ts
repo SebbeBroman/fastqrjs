@@ -79,16 +79,35 @@ export interface QRModule {
 let nativeModule: QRModule | null = null;
 let wasmModule: QRModule | null = null;
 
+function resolveBindingModule(mod: any): any | null {
+  // CJS/ESM interop may put exports on .default; Bun can also resolve a
+  // missing native binding to an empty module object — treat that as failure.
+  const binding = mod?.generateQrSvg
+    ? mod
+    : mod?.default?.generateQrSvg
+      ? mod.default
+      : null;
+  return binding;
+}
+
 async function loadNative(): Promise<QRModule | null> {
   if (nativeModule) return nativeModule;
   try {
     // Try relative import first (when running from source), then package import
     let mod: any;
     try {
-      mod = await import("../napi/index.js");
+      mod = resolveBindingModule(await import("../napi/index.js"));
     } catch {
-      mod = await import("fastqrjs/napi");
+      mod = null;
     }
+    if (!mod) {
+      try {
+        mod = resolveBindingModule(await import("fastqrjs/napi"));
+      } catch {
+        mod = null;
+      }
+    }
+    if (!mod) return null;
     nativeModule = {
       generateSvg: (content: string, options?: SvgOptions) => {
         // Check if using advanced styling
@@ -186,7 +205,17 @@ async function loadWASM(): Promise<QRModule | null> {
     try {
       mod = await import("../wasm/index.js");
     } catch {
-      mod = await import("fastqrjs/wasm");
+      mod = null;
+    }
+    if (!mod?.generate_qr_svg) {
+      try {
+        mod = await import("fastqrjs/wasm");
+      } catch {
+        mod = null;
+      }
+    }
+    if (!mod?.generate_qr_svg || typeof mod.default !== "function") {
+      return null;
     }
     await mod.default();
     wasmModule = {
