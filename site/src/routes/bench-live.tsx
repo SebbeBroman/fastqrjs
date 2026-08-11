@@ -211,21 +211,15 @@ export default function BenchLive() {
           </Show>
         </div>
         <p class="bench-status" aria-live="polite">
-          {status()}
-          <Show when={progress()}>
-            {(p) => (
-              <span class="bench-progress">
-                {" "}
-                · {p().label}/{LIB_LABELS[p().lib]}
-              </span>
-            )}
-          </Show>
-          <Show when={grandTotalOps() > 0}>
-            <span class="bench-progress">
-              {" "}
-              · {grandTotalOps().toLocaleString()} ops
-            </span>
-          </Show>
+          <span class="bench-status-line">{status()}</span>
+          <span class="bench-status-line bench-progress">
+            <Show when={progress()} fallback={"\u00a0"}>
+              {(p) => `${p().label}/${LIB_LABELS[p().lib]}`}
+            </Show>
+          </span>
+          <span class="bench-status-line bench-progress">
+            {grandTotalOps().toLocaleString()} ops
+          </span>
         </p>
       </div>
 

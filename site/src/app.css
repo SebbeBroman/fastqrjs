@@ -493,6 +493,11 @@ pre {
   font-family: var(--mono);
 }
 
+.bench-status-line {
+  display: block;
+  min-height: 1lh;
+}
+
 .bench-progress {
   color: var(--ink);
 }
