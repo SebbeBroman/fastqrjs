@@ -27,8 +27,22 @@ function PackageSizeCards() {
         {(pkg) => (
           <article class="panel bench-size-card">
             <h3>
-              <a href={pkg.url} target="_blank" rel="noreferrer">
-                {pkg.name}
+              <a
+                class="group inline-flex items-center gap-1.5"
+                href={pkg.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${pkg.name} on npmx (opens in a new tab)`}
+              >
+                <span class="underline decoration-line underline-offset-4 transition-colors group-hover:decoration-accent">
+                  {pkg.name}
+                </span>
+                <span
+                  class="text-[0.75em] text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                  aria-hidden="true"
+                >
+                  ↗
+                </span>
               </a>
             </h3>
             <p class="bench-version">v{pkg.version}</p>
