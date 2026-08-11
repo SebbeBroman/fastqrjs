@@ -18,6 +18,7 @@ wasm/*.wasm
 pkg/
 dist/
 build/
+.wrangler/
 
 # IDE
 .vscode/

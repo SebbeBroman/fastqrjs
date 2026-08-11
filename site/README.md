@@ -10,8 +10,10 @@ Uses the **published npm package** (`fastqrjs`) so the playground verifies the r
 cd site
 bun install   # or npm / pnpm
 bun run dev   # http://localhost:5173
-bun run build # vite build + static prerender into dist/client
+bun run sizes # refresh the npm package-size snapshot
+bun run build # refresh data + build + static prerender into dist/client
 bun run preview
+bun run deploy # upload dist/client with Workers Static Assets
 ```
 
 ## Pages
@@ -27,3 +29,10 @@ bun run preview
 - Native NAPI bindings are stubbed in Vite — browsers use the package WASM fallback.
 - Requires `fastqrjs@0.0.3+` from the registry (0.0.2 shipped mismatched WASM glue).
 - Favicon / brand mark is a styled QR for `https://fastqrjs.com`, generated via `bun run brand` (also runs on `predev` / `prebuild`).
+- Package sizes are calculated from npm metadata during `prebuild` and embedded in the prerendered `/bench` HTML. No visitor makes npm API requests.
+
+## Deployment
+
+The site deploys through Cloudflare Workers Static Assets. Configuration lives
+in `wrangler.jsonc`; the weekly snapshot refresh requires a Workers Builds
+Deploy Hook stored as the `DEPLOY_HOOK_URL` secret.

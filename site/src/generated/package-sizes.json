@@ -1,0 +1,29 @@
+{
+  "updatedAt": "2026-08-11T12:25:18.000Z",
+  "packages": [
+    {
+      "name": "fastqrjs",
+      "version": "0.0.3",
+      "selfSize": 384368,
+      "totalSize": 384368,
+      "dependencyCount": 0,
+      "url": "https://www.npmjs.com/package/fastqrjs"
+    },
+    {
+      "name": "qrcode",
+      "version": "1.5.4",
+      "selfSize": 135364,
+      "totalSize": 1684983,
+      "dependencyCount": 28,
+      "url": "https://www.npmjs.com/package/qrcode"
+    },
+    {
+      "name": "qr-code-styling",
+      "version": "1.9.2",
+      "selfSize": 515630,
+      "totalSize": 629325,
+      "dependencyCount": 1,
+      "url": "https://www.npmjs.com/package/qr-code-styling"
+    }
+  ]
+}

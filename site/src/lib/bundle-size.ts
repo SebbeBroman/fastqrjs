@@ -1,15 +1,5 @@
 import { maxSatisfying } from "semver";
-
-export type PackageSize = {
-  name: string;
-  version: string;
-  /** Unpacked size of the package itself (bytes). */
-  selfSize: number;
-  /** Estimated unpacked size including transitive dependencies (bytes). */
-  totalSize: number;
-  dependencyCount: number;
-  url: string;
-};
+import type { PackageSize } from "~/lib/package-size";
 
 type NpmManifest = {
   name?: string;
@@ -39,14 +29,7 @@ type ResolvedPackage = {
   manifest: NpmManifest;
 };
 
-type CachedSize = {
-  expiresAt: number;
-  value: PackageSize;
-};
-
 const REGISTRY = "https://registry.npmjs.org";
-const CACHE_PREFIX = "fastqrjs:install-size:v2";
-const CACHE_TTL_MS = 60 * 60 * 1000;
 const PACKUMENT_TTL_MS = 5 * 60 * 1000;
 const RESOLVER_CONCURRENCY = 8;
 const TARGET_PLATFORM = { os: "linux", cpu: "x64", libc: "glibc" } as const;
@@ -177,40 +160,11 @@ async function mapConcurrent<T, U>(
   return results;
 }
 
-function readCached(name: string, version: string): PackageSize | null {
-  if (typeof localStorage === "undefined") return null;
-  const key = `${CACHE_PREFIX}:${name}@${version}`;
-  try {
-    const cached = JSON.parse(localStorage.getItem(key) ?? "null") as CachedSize | null;
-    if (cached?.expiresAt && cached.expiresAt > Date.now()) return cached.value;
-    localStorage.removeItem(key);
-  } catch {
-    localStorage.removeItem(key);
-  }
-  return null;
-}
-
-function writeCached(value: PackageSize): void {
-  if (typeof localStorage === "undefined") return;
-  const key = `${CACHE_PREFIX}:${value.name}@${value.version}`;
-  try {
-    localStorage.setItem(
-      key,
-      JSON.stringify({ expiresAt: Date.now() + CACHE_TTL_MS, value }),
-    );
-  } catch {
-    // Private browsing and full storage should not prevent live calculation.
-  }
-}
-
 async function calculatePackageSize(name: string): Promise<PackageSize> {
   const rootPackument = await fetchPackument(name);
   if (!rootPackument) throw new Error(`${name} was not found on npm`);
   const latest = rootPackument["dist-tags"].latest;
   if (!latest) throw new Error(`${name} has no latest release on npm`);
-
-  const cached = readCached(name, latest);
-  if (cached) return cached;
 
   const seen = new Set<string>();
   const resolved: ResolvedPackage[] = [];
@@ -268,20 +222,12 @@ async function calculatePackageSize(name: string): Promise<PackageSize> {
     dependencyCount: Math.max(0, resolved.length - 1),
     url: npmPageUrl(name),
   };
-  writeCached(value);
   return value;
 }
 
-/** Calculate current install-size estimates entirely from public npm metadata. */
+/** Calculate current install-size estimates from public npm metadata at build time. */
 export async function fetchPackageSizes(
   names: string[] = ["fastqrjs", "qrcode", "qr-code-styling"],
 ): Promise<PackageSize[]> {
   return Promise.all(names.map((name) => calculatePackageSize(name)));
-}
-
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "—";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} kB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }

@@ -1,29 +1,24 @@
 import {
   For,
-  Loading,
-  Errored,
   Repeat,
-  createMemo,
 } from "solid-js";
 import { clientOnly } from "@solidjs/web";
-import {
-  fetchPackageSizes,
-  formatBytes,
-  type PackageSize,
-} from "~/lib/bundle-size";
+import packageSizeSnapshot from "~/generated/package-sizes.json";
+import { formatBytes, type PackageSize } from "~/lib/package-size";
 
 const BenchLive = clientOnly(() => import("~/routes/bench-live"));
 
-const SIZE_PLACEHOLDERS = ["fastqrjs", "qrcode", "qr-code-styling"] as const;
 const SUITE_PLACEHOLDERS = ["PNG", "SVG", "Styled SVG"] as const;
+const PACKAGE_SIZES = packageSizeSnapshot.packages as PackageSize[];
+const PACKAGE_SIZES_UPDATED = new Intl.DateTimeFormat("en", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+}).format(new Date(packageSizeSnapshot.updatedAt));
 
 function PackageSizeCards() {
-  // Async memo suspends until the browser has resolved current npm metadata.
-  const packages = createMemo(() => fetchPackageSizes());
-
   return (
     <div class="bench-size-grid">
-      <For each={packages() as PackageSize[]}>
+      <For each={PACKAGE_SIZES}>
         {(pkg) => (
           <article class="panel bench-size-card">
             <h3>
@@ -59,32 +54,6 @@ function PackageSizeCards() {
             <p class="field-note muted">
               {pkg.dependencyCount} transitive deps · npm estimate
             </p>
-          </article>
-        )}
-      </For>
-    </div>
-  );
-}
-
-function SizeSkeleton() {
-  return (
-    <div class="bench-size-grid" aria-hidden="true">
-      <For each={[...SIZE_PLACEHOLDERS]}>
-        {(name) => (
-          <article class="panel bench-size-card is-skeleton">
-            <h3>{name}</h3>
-            <p class="bench-version skeleton-line skeleton-line-sm" />
-            <dl class="bench-size-stats">
-              <div>
-                <dt>Package</dt>
-                <dd class="skeleton-line" />
-              </div>
-              <div>
-                <dt>Install</dt>
-                <dd class="skeleton-line" />
-              </div>
-            </dl>
-            <p class="field-note muted">Calculating from npm…</p>
           </article>
         )}
       </For>
@@ -144,7 +113,7 @@ export default function Bench() {
         Live browser benchmarks:{" "}
         <code>fastqrjs</code> vs <code>qrcode</code> and{" "}
         <code>qr-code-styling</code>. Timings run on your machine; package /
-        install sizes are calculated in your browser from the{" "}
+        install sizes are calculated during each site build from the{" "}
         <a href="https://registry.npmjs.org" target="_blank" rel="noreferrer">
           npm registry
         </a>{" "}
@@ -152,25 +121,17 @@ export default function Bench() {
       </p>
 
       <h2 class="bench-section-title">Latest package sizes</h2>
-      <Errored
-        fallback={(err) => (
-          <p class="preview-error">
-            Couldn’t load package sizes: {String(err())}
-          </p>
-        )}
-      >
-        <Loading fallback={<SizeSkeleton />}>
-          <PackageSizeCards />
-        </Loading>
-      </Errored>
+      <PackageSizeCards />
+      <p class="field-note muted">Package snapshot updated {PACKAGE_SIZES_UPDATED}.</p>
 
       <BenchLive fallback={<LiveSkeleton />} />
 
       <p class="field-note muted bench-footnote">
         Order: PNG → SVG → styled SVG. Relative × is vs the slowest library in
-        that suite. Install size is an unpacked-metadata estimate for Linux x64,
-        cached in this browser for one hour. Loop live keeps adding batch
-        iterations to the same totals. Results vary by device and browser.
+        that suite. Install size is an unpacked-metadata estimate for Linux x64.
+        The static snapshot refreshes on deploy and weekly. Loop live keeps
+        adding batch iterations to the same totals. Results vary by device and
+        browser.
       </p>
     </section>
   );
