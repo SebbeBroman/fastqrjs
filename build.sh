@@ -14,26 +14,12 @@ echo "📦 Installing dependencies..."
 bun install
 
 echo ""
-echo "🔨 Building Rust workspace..."
-cargo build --release
-
-echo ""
 echo "🔨 Building native bindings (NAPI-RS)..."
-cd napi
-if [ ! -d "node_modules" ]; then
-    bun install
-fi
-bun run build
-cd ..
+bun run build:native
 
 echo ""
 echo "🔨 Building WASM bindings..."
-cd wasm
-if [ ! -d "node_modules" ]; then
-    bun install
-fi
-bun run build
-cd ..
+bun run build:wasm
 
 echo ""
 echo "🔨 Building TypeScript..."
@@ -43,6 +29,8 @@ echo ""
 echo "✅ Build complete!"
 echo ""
 echo "Structure:"
-echo "  - fastqrjs          - Auto-detecting wrapper"
-echo "  - fastqrjs/napi     - Native Node.js bindings"
-echo "  - fastqrjs/wasm     - WebAssembly for browsers"
+echo "  - fastqrjs           - Complete conditional API"
+echo "  - fastqrjs/smol      - Compact PNG/data conditional API"
+echo "  - fastqrjs/napi      - Direct native Node.js bindings"
+echo "  - fastqrjs/wasm/full - Complete raw WebAssembly bindings"
+echo "  - fastqrjs/wasm/smol - Compact raw WebAssembly bindings"

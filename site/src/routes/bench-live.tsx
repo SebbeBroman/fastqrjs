@@ -260,14 +260,16 @@ export default function BenchLive() {
                     <For each={suite.rows}>
                       {(row) => (
                         <li
-                          classList={{
-                            "is-fastqrjs": row.lib === "fastqrjs",
-                            "is-error": Boolean(row.error),
-                            "is-leader":
-                              !row.error &&
+                          class={[
+                            row.lib === "fastqrjs" && "is-fastqrjs",
+                            row.error && "is-error",
+                            !row.error &&
                               row.ops > 0 &&
-                              row.ops === suite.bestOps,
-                          }}
+                              row.ops === suite.bestOps &&
+                              "is-leader",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
                         >
                           <div class="bench-bar-meta">
                             <span class="bench-lib">
@@ -299,7 +301,7 @@ export default function BenchLive() {
                           </div>
                           <div
                             class="bench-bar-track"
-                            aria-hidden={Boolean(row.error)}
+                            aria-hidden={row.error ? "true" : "false"}
                           >
                             <div
                               class="bench-bar-fill"

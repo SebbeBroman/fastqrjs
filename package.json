@@ -1,41 +1,88 @@
 {
   "name": "fastqrjs",
-  "version": "0.0.3",
+  "version": "0.0.5",
+  "type": "module",
   "description": "Fast QR code generator with native/WASM fallback support",
-  "main": "./dist/index.js",
+  "main": "./dist/node.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "browser": "./dist/browser.js",
+      "bun": "./dist/node.js",
+      "node": "./dist/node.js",
+      "default": "./dist/browser.js"
+    },
+    "./full": {
+      "types": "./dist/index.d.ts",
+      "browser": "./dist/browser.js",
+      "bun": "./dist/node.js",
+      "node": "./dist/node.js",
+      "default": "./dist/browser.js"
+    },
+    "./smol": {
+      "types": "./dist/smol.d.ts",
+      "browser": "./dist/browser-smol.js",
+      "bun": "./dist/node-smol.js",
+      "node": "./dist/node-smol.js",
+      "default": "./dist/browser-smol.js"
+    },
+    "./styled": {
+      "types": "./dist/styled.d.ts",
+      "browser": "./dist/browser-styled.js",
+      "bun": "./dist/styled.js",
+      "node": "./dist/styled.js",
+      "default": "./dist/browser-styled.js"
     },
     "./wasm": {
+      "types": "./wasm/index.d.ts",
       "import": "./wasm/index.js",
-      "types": "./wasm/index.d.ts"
+      "default": "./wasm/index.js"
+    },
+    "./wasm/full": {
+      "types": "./wasm/full/index.d.ts",
+      "import": "./wasm/full/index.js",
+      "default": "./wasm/full/index.js"
+    },
+    "./wasm/smol": {
+      "types": "./wasm/smol/index.d.ts",
+      "import": "./wasm/smol/index.js",
+      "default": "./wasm/smol/index.js"
+    },
+    "./napi": {
+      "types": "./napi/index.d.ts",
+      "node": "./napi/index.js",
+      "default": "./napi/index.js"
     }
   },
   "files": [
+    "CHANGELOG.md",
     "dist/",
+    "napi/index.js",
+    "napi/index.d.ts",
     "wasm/index.js",
     "wasm/index.d.ts",
     "wasm/package.json",
-    "wasm/*.wasm"
+    "wasm/full/",
+    "wasm/smol/"
   ],
   "scripts": {
     "build": "./build.sh",
     "build:ts": "tsc",
-    "build:native": "cd napi && bun run build",
+    "build:native": "./scripts/build-native.sh",
     "build:wasm": "cd wasm && bun run build",
     "build:cross": "./scripts/build-cross.sh",
-    "test": "bun test test/index.test.ts test/pack.test.ts",
+    "prepare:native-packages": "bun run scripts/prepare-native-packages.ts napi",
+    "test": "bun run test:types && bun test test/index.test.ts test/wasm.test.ts test/pack.test.ts test/vite.test.ts",
+    "test:types": "tsc --noEmit --target ES2020 --module NodeNext --moduleResolution NodeNext --skipLibCheck test/types-consumer.ts",
     "test:publish": "bun test test/publish-e2e.test.ts",
-    "prepublishOnly": "bun run test",
+    "prepublishOnly": "bun run build:wasm && bun run build:ts && bun run test",
     "bench": "bun run benchmark/benchmark.ts",
     "bench:compare": "bun run benchmark/benchmark-compare.ts",
     "generate-examples": "bun run scripts/generate-examples.ts",
     "site:dev": "bun run --cwd site dev",
     "site:build": "bun run --cwd site build",
-    "clean": "cargo clean && rm -rf dist napi/pkg napi/*.node wasm/pkg wasm/*.wasm node_modules bun.lockb site/node_modules site/dist"
+    "clean": "cargo clean && rm -rf dist napi/pkg napi/*.node wasm/pkg wasm/full/*.wasm wasm/smol/*.wasm node_modules bun.lockb site/node_modules site/dist"
   },
   "keywords": [
     "qr",
@@ -46,20 +93,29 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/SebbeBroman/fastqrjs.git"
+    "url": "git+https://github.com/SebbeBroman/fastqrjs.git"
   },
   "license": "MIT",
+  "sideEffects": false,
   "devDependencies": {
     "@loskir/styled-qr-code-node": "^1.5.2",
     "@napi-rs/cli": "^2.16.0",
     "@types/node": "^25.5.0",
+    "binaryen": "131.0.0",
     "mitata": "^1.0.0",
     "qrcode": "^1.5.4",
     "typescript": "^5.0.0",
     "verdaccio": "^6.9.2",
-    "wasm-pack": "^0.12.0"
+    "vite": "8.2.1",
+    "wasm-pack": "0.12.1"
   },
   "trustedDependencies": [
-    "skia-canvas"
-  ]
+    "skia-canvas",
+    "wasm-pack"
+  ],
+  "optionalDependencies": {
+    "fastqrjs-darwin-arm64": "0.0.5",
+    "fastqrjs-linux-arm64-gnu": "0.0.5",
+    "fastqrjs-linux-x64-gnu": "0.0.5"
+  }
 }

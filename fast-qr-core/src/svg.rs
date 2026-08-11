@@ -820,21 +820,16 @@ impl SvgGenerator {
                 .unwrap();
             }
             CornerSquareStyle::Square => {
-                // Draw outer 7×7 border only, leaving center empty for corner dot
-                for row in 0..7usize {
-                    for col in 0..7usize {
-                        if row == 0 || row == 6 || col == 0 || col == 6 {
-                            write!(
-                                svg,
-                                r#"<rect x="{}" y="{}" width="1" height="1" fill="{}"/>"#,
-                                x + col,
-                                y + row,
-                                color_attr
-                            )
-                            .unwrap();
-                        }
-                    }
-                }
+                // Keep the finder border in one shape. Adjacent module-sized rects can
+                // expose antialiasing seams when an SVG is rasterized at a fractional scale.
+                write!(
+                    svg,
+                    r#"<path d="M{x},{y}h7v7h-7zM{},{}v5h5v-5z" fill="{}" fill-rule="evenodd"/>"#,
+                    x + 1,
+                    y + 1,
+                    color_attr
+                )
+                .unwrap();
             }
             CornerSquareStyle::Rounded => {
                 // Draw outer rounded rect with stroke, leaving center transparent
@@ -887,18 +882,13 @@ impl SvgGenerator {
                 .unwrap();
             }
             CornerDotStyle::Square => {
-                for row in 0..3 {
-                    for col in 0..3 {
-                        write!(
-                            svg,
-                            r#"<rect x="{}" y="{}" width="1" height="1" fill="{}"/>"#,
-                            x + col,
-                            y + row,
-                            color_attr
-                        )
-                        .unwrap();
-                    }
-                }
+                // A single rect prevents a visible 3×3 grid of antialiasing seams.
+                write!(
+                    svg,
+                    r#"<rect x="{}" y="{}" width="3" height="3" fill="{}"/>"#,
+                    x, y, color_attr
+                )
+                .unwrap();
             }
         }
     }
@@ -988,5 +978,28 @@ mod tests {
         assert!(generator.is_finder_pattern(18, 4, 21, 4)); // top-right
         assert!(generator.is_finder_pattern(4, 18, 21, 4)); // bottom-left
         assert!(!generator.is_finder_pattern(14, 10, 21, 4)); // data area
+    }
+
+    #[test]
+    fn test_square_finder_parts_are_single_shapes() {
+        let qr = create_test_qr();
+        let svg = to_svg_with_options(
+            &qr,
+            SvgOptions {
+                corners_square_options: Some(CornerSquareOptions {
+                    style: CornerSquareStyle::Square,
+                    color: SvgColor::from_hex("#000000"),
+                }),
+                corners_dot_options: Some(CornerDotOptions {
+                    style: CornerDotStyle::Square,
+                    color: SvgColor::from_hex("#000000"),
+                }),
+                ..Default::default()
+            },
+        );
+
+        assert_eq!(svg.matches("fill-rule=\"evenodd\"").count(), 3);
+        assert_eq!(svg.matches("width=\"3\" height=\"3\"").count(), 3);
+        assert!(!svg.contains("width=\"1\" height=\"1\""));
     }
 }

@@ -33,6 +33,15 @@ Thumbs.db
 # NAPI-RS
 .docusaurus/
 
+# Published native optional packages (verified target allowlist)
+napi/npm/*
+!napi/npm/darwin-arm64/
+!napi/npm/linux-arm64-gnu/
+!napi/npm/linux-x64-gnu/
+!napi/npm/darwin-arm64/*.node
+!napi/npm/linux-arm64-gnu/*.node
+!napi/npm/linux-x64-gnu/*.node
+
 # Test coverage
 coverage/
 *.lcov

@@ -7,7 +7,7 @@
       "dependencies": {
         "@solidjs/router": "2.0.0-next.14",
         "@solidjs/web": "2.0.0-beta.31",
-        "fastqrjs": "0.0.3",
+        "fastqrjs": "0.0.5",
         "marked": "^18.0.0",
         "qr-code-styling": "^1.9.2",
         "qrcode": "^1.5.4",
@@ -187,7 +187,13 @@
 
     "escalade": ["escalade@3.2.0", "", {}, "sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA=="],
 
-    "fastqrjs": ["fastqrjs@0.0.3", "", {}, "sha512-Fwc/rxt9QUApWH9zPX6H/8x2j/Fi2ovK8dIiMnmJcla69K8KxgZgkmhzKxsVRLIV7WWqGJt0+LU55pHZ8Hy+/Q=="],
+    "fastqrjs": ["fastqrjs@0.0.5", "", { "optionalDependencies": { "fastqrjs-darwin-arm64": "0.0.5", "fastqrjs-linux-arm64-gnu": "0.0.5", "fastqrjs-linux-x64-gnu": "0.0.5" } }, "sha512-i35NuKcMqc/BKhHFKYKOnbgzh/In67II3OehSLFugwZemzCFwes0Ge8+oIm4XdTelIEnmOHhEkigQDkasUHDiw=="],
+
+    "fastqrjs-darwin-arm64": ["fastqrjs-darwin-arm64@0.0.5", "", { "os": "darwin", "cpu": "arm64" }, "sha512-+sdybZTnJnBuobuoh9imwQqgFWAHi6rFspbofj/8yveHMBCuWlVuqrt3X4ph2wr/TvVdo9w3F9RsikgkaNYhmw=="],
+
+    "fastqrjs-linux-arm64-gnu": ["fastqrjs-linux-arm64-gnu@0.0.5", "", { "os": "linux", "cpu": "arm64" }, "sha512-/8BPaU3FbLEthXhSpol10fkVfG+BHLbxkFYymZxdRx4PhV2KQK7bSX5yS0AngB9bJiVYbKBmn0rsYgvdbte42g=="],
+
+    "fastqrjs-linux-x64-gnu": ["fastqrjs-linux-x64-gnu@0.0.5", "", { "os": "linux", "cpu": "x64" }, "sha512-rfv7E1cOgXI0093Euspk2HUL+z5S65+pXRXWRmAAJx3YwmzWIx0MLK492DRdSvruFt7NWpnecLfVMD3pphIQGQ=="],
 
     "fdir": ["fdir@6.5.0", "", { "peerDependencies": { "picomatch": "^3 || ^4" }, "optionalPeers": ["picomatch"] }, "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg=="],
 

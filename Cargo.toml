@@ -18,4 +18,5 @@ panic = "abort"
 [profile.release-wasm]
 inherits = "release"
 opt-level = "z"
+codegen-units = 1
 strip = true
