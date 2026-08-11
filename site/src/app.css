@@ -224,6 +224,10 @@
     @apply font-mono text-[0.95rem] tracking-[-0.02em];
   }
 
+  .bench-size-card {
+    @apply h-[10.25rem];
+  }
+
   .bench-size-card a {
     @apply transition-colors hover:text-accent;
   }
@@ -249,7 +253,7 @@
   }
 
   .bench-status {
-    @apply m-0 basis-full font-mono text-sm text-muted;
+    @apply m-0 min-h-[3lh] basis-full font-mono text-sm text-muted;
   }
 
   .bench-status-line {
