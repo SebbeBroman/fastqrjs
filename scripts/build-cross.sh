@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
-# Build native bindings for common targets.
+# Build the native bindings published as optional packages.
 #
-# macOS targets build natively. Linux and Windows targets require either:
+# macOS arm64 builds natively. Linux glibc targets require either:
 #   - `cross` (Docker-based): https://github.com/cross-rs/cross
 #   - Or a proper cross-compilation toolchain (e.g. zig, LLVM-MinGW)
 #
-# Usage:
-#   ./scripts/build-cross.sh              # all targets
-#   ./scripts/build-cross.sh darwin       # macOS only
-#   ./scripts/build-cross.sh linux        # Linux only (requires cross or zig)
-#   ./scripts/build-cross.sh windows      # Windows only (requires cross or LLVM-MinGW)
+# Usage: ./scripts/build-cross.sh [all|darwin|linux]
 
 set -e
 
@@ -27,20 +23,12 @@ build_target() {
 if [[ "$FILTER" == "all" || "$FILTER" == "darwin" ]]; then
   echo "=== macOS ==="
   build_target "aarch64-apple-darwin"
-  build_target "x86_64-apple-darwin"
 fi
 
 if [[ "$FILTER" == "all" || "$FILTER" == "linux" ]]; then
   echo "=== Linux ==="
   build_target "x86_64-unknown-linux-gnu" "--zig"
-  build_target "x86_64-unknown-linux-musl" "--zig"
   build_target "aarch64-unknown-linux-gnu" "--zig"
-  build_target "aarch64-unknown-linux-musl" "--zig"
-fi
-
-if [[ "$FILTER" == "all" || "$FILTER" == "windows" ]]; then
-  echo "=== Windows ==="
-  build_target "x86_64-pc-windows-msvc"
 fi
 
 echo ""

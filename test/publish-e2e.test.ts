@@ -8,18 +8,37 @@ import type { Server } from "node:http";
 import { ConfigBuilder, runServer } from "verdaccio";
 
 const root = join(import.meta.dir, "..");
-const wasmBinary = join(root, "wasm", "fast_qr_wasm_bg.wasm");
+const fullWasmBinary = join(root, "wasm", "full", "fast_qr_wasm_bg.wasm");
+const smolWasmBinary = join(root, "wasm", "smol", "fast_qr_wasm_bg.wasm");
 const pkg = JSON.parse(await Bun.file(join(root, "package.json")).text()) as {
   version: string;
 };
 const packageVersion = pkg.version;
 
+function currentNativeTarget(): string {
+  if (process.platform === "darwin") {
+    return `darwin-${process.arch}`;
+  }
+  if (process.platform === "win32") {
+    return `win32-${process.arch}-msvc`;
+  }
+  if (process.platform === "linux") {
+    const report = process.report?.getReport() as
+      { header?: { glibcVersionRuntime?: string } } | undefined;
+    const libc = report?.header?.glibcVersionRuntime ? "gnu" : "musl";
+    return `linux-${process.arch}-${libc}`;
+  }
+  throw new Error(
+    `Unsupported test platform: ${process.platform}-${process.arch}`,
+  );
+}
+
+const nativeTarget = currentNativeTarget();
+const nativePackageDir = join(root, "napi", "npm", nativeTarget);
+const hasNativePackage = existsSync(nativePackageDir);
+
 type VerdaccioApp = {
-  listen: (
-    port: number,
-    host: string,
-    cb?: () => void,
-  ) => Server;
+  listen: (port: number, host: string, cb?: () => void) => Server;
 };
 
 describe("publish e2e (verdaccio)", () => {
@@ -29,7 +48,8 @@ describe("publish e2e (verdaccio)", () => {
   let server: Server | undefined;
 
   beforeAll(async () => {
-    expect(existsSync(wasmBinary)).toBe(true);
+    expect(existsSync(fullWasmBinary)).toBe(true);
+    expect(existsSync(smolWasmBinary)).toBe(true);
 
     storageDir = await mkdtemp(join(tmpdir(), "fastqrjs-verdaccio-"));
     consumerDir = await mkdtemp(join(tmpdir(), "fastqrjs-consumer-"));
@@ -111,7 +131,39 @@ describe("publish e2e (verdaccio)", () => {
     ]);
   });
 
-  it("publishes WASM-only package and runs the WASM entry", async () => {
+  it("publishes the wrapper with native loader and runs the WASM entry", async () => {
+    if (hasNativePackage) {
+      const publishNative = Bun.spawn(
+        [
+          "npm",
+          "publish",
+          `--registry=${registryUrl}`,
+          "--ignore-scripts",
+          "--tag=e2e",
+          `--userconfig=${join(storageDir, ".npmrc")}`,
+        ],
+        {
+          cwd: nativePackageDir,
+          stdout: "pipe",
+          stderr: "pipe",
+          env: {
+            ...process.env,
+            npm_config_registry: registryUrl,
+          },
+        },
+      );
+      const [nativeOut, nativeErr, nativeCode] = await Promise.all([
+        new Response(publishNative.stdout).text(),
+        new Response(publishNative.stderr).text(),
+        publishNative.exited,
+      ]);
+      if (nativeCode !== 0) {
+        throw new Error(
+          `native npm publish failed:\n${nativeOut}\n${nativeErr}`,
+        );
+      }
+    }
+
     const publish = Bun.spawn(
       [
         "npm",
@@ -148,10 +200,7 @@ describe("publish e2e (verdaccio)", () => {
         type: "module",
       }),
     );
-    await writeFile(
-      join(consumerDir, ".npmrc"),
-      `registry=${registryUrl}\n`,
-    );
+    await writeFile(join(consumerDir, ".npmrc"), `registry=${registryUrl}\n`);
 
     const install = Bun.spawn(
       [
@@ -176,23 +225,59 @@ describe("publish e2e (verdaccio)", () => {
     }
 
     const installedRoot = join(consumerDir, "node_modules", "fastqrjs");
-    const installedWasm = join(
+    const installedFullWasm = join(
       installedRoot,
       "wasm",
+      "full",
       "fast_qr_wasm_bg.wasm",
     );
-    expect(existsSync(installedWasm)).toBe(true);
-    expect(existsSync(join(installedRoot, "napi"))).toBe(false);
+    const installedSmolWasm = join(
+      installedRoot,
+      "wasm",
+      "smol",
+      "fast_qr_wasm_bg.wasm",
+    );
+    expect(existsSync(installedFullWasm)).toBe(true);
+    expect(existsSync(installedSmolWasm)).toBe(true);
+    expect(existsSync(join(installedRoot, "napi", "index.js"))).toBe(true);
+    expect(
+      existsSync(join(consumerDir, "node_modules", `fastqrjs-${nativeTarget}`)),
+    ).toBe(hasNativePackage);
 
     const installedFiles = readdirSync(installedRoot, { recursive: true }).map(
       String,
     );
     expect(installedFiles.some((f) => f.endsWith(".node"))).toBe(false);
 
+    const wrapperEntry = pathToFileURL(
+      join(installedRoot, "dist", "index.js"),
+    ).href;
+    const wrapper = await import(wrapperEntry);
+    const wrapperSvg = await wrapper.generateSvg(
+      "https://fastqrjs.com/wrapper",
+    );
+    expect(wrapperSvg).toContain("<svg");
+
+    if (hasNativePackage) {
+      const nativeEntry = pathToFileURL(
+        join(installedRoot, "napi", "index.js"),
+      ).href;
+      const native = await import(nativeEntry);
+      expect(typeof native.generateQrSvg).toBe("function");
+      expect(native.generateQrSvg("native-binding-check")).toContain("<svg");
+    }
+
+    const smolWrapper = await import(
+      `${pathToFileURL(join(installedRoot, "dist", "node-smol.js")).href}`
+    );
+    const nativePng = await smolWrapper.generatePng("smol-native-check");
+    expect(nativePng[0]).toBe(0x89);
+    expect(smolWrapper.generateSvg).toBeUndefined();
+
     // web-target glue defaults to fetch(URL); pass bytes so Node/Bun can init.
-    const wasmBytes = await readFile(installedWasm);
+    const wasmBytes = await readFile(installedFullWasm);
     const wasmEntry = pathToFileURL(
-      join(installedRoot, "wasm", "index.js"),
+      join(installedRoot, "wasm", "full", "index.js"),
     ).href;
     const wasm = await import(wasmEntry);
     await wasm.default({
@@ -206,5 +291,13 @@ describe("publish e2e (verdaccio)", () => {
     const wasmSvg = wasm.generate_qr_svg("https://fastqrjs.com", wasmOptions);
     expect(wasmSvg).toContain("<svg");
     expect(wasmSvg).toContain("</svg>");
+
+    const smolBytes = await readFile(installedSmolWasm);
+    const smolWasm = await import(
+      pathToFileURL(join(installedRoot, "wasm", "smol", "index.js")).href
+    );
+    await smolWasm.default({ module_or_path: smolBytes });
+    expect(smolWasm.generate_qr_matrix("smol-wasm").length).toBeGreaterThan(0);
+    expect(smolWasm.generate_qr_svg).toBeUndefined();
   }, 120_000);
 });

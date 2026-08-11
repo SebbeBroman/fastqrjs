@@ -1,13 +1,17 @@
-use fast_qr_core::{Mask, QRBuilder, Shape, Version, ECL};
+use fast_qr_core::{Mask, QRBuilder, Version, ECL};
+#[cfg(feature = "svg")]
+use fast_qr_core::Shape;
 use wasm_bindgen::prelude::*;
 
 // Re-export styled SVG types
+#[cfg(any(feature = "svg", feature = "styled"))]
 use fast_qr_core::svg::{
     to_svg_with_options, BackgroundOptions, ColorStop, CornerDotOptions, CornerDotStyle,
     CornerSquareOptions, CornerSquareStyle, DotOptions, DotStyle, Gradient, GradientType,
     ImageOptions, SvgColor, SvgOptions,
 };
 
+#[cfg(feature = "styled")]
 fn parse_dot_style(style: &str) -> DotStyle {
     match style.to_lowercase().as_str() {
         "dots" | "circle" => DotStyle::Dots,
@@ -17,6 +21,7 @@ fn parse_dot_style(style: &str) -> DotStyle {
     }
 }
 
+#[cfg(feature = "svg")]
 fn shape_to_dot_style(shape: Shape) -> DotStyle {
     match shape {
         Shape::Circle => DotStyle::Dots,
@@ -25,6 +30,7 @@ fn shape_to_dot_style(shape: Shape) -> DotStyle {
     }
 }
 
+#[cfg(feature = "styled")]
 fn parse_corner_square_style(style: &str) -> CornerSquareStyle {
     match style.to_lowercase().as_str() {
         "dot" | "circle" => CornerSquareStyle::Dot,
@@ -33,6 +39,7 @@ fn parse_corner_square_style(style: &str) -> CornerSquareStyle {
     }
 }
 
+#[cfg(feature = "styled")]
 fn parse_corner_dot_style(style: &str) -> CornerDotStyle {
     match style.to_lowercase().as_str() {
         "dot" | "circle" => CornerDotStyle::Dot,
@@ -40,6 +47,7 @@ fn parse_corner_dot_style(style: &str) -> CornerDotStyle {
     }
 }
 
+#[cfg(feature = "styled")]
 fn parse_gradient_type(gradient_type: &str) -> GradientType {
     match gradient_type.to_lowercase().as_str() {
         "radial" => GradientType::Radial,
@@ -48,6 +56,7 @@ fn parse_gradient_type(gradient_type: &str) -> GradientType {
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "svg")]
 pub struct QROptions {
     width: Option<u32>,
     height: Option<u32>,
@@ -61,6 +70,7 @@ pub struct QROptions {
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "svg")]
 impl QROptions {
     #[wasm_bindgen(constructor)]
     pub fn new() -> Self {
@@ -169,6 +179,7 @@ impl QROptions {
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "png")]
 pub struct PngOptions {
     scale: Option<u32>,
     quiet_zone: Option<u32>,
@@ -181,6 +192,7 @@ pub struct PngOptions {
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "png")]
 impl PngOptions {
     #[wasm_bindgen(constructor)]
     pub fn new() -> Self {
@@ -277,6 +289,7 @@ impl PngOptions {
     }
 }
 
+#[cfg(feature = "svg")]
 fn parse_shape(shape: &str) -> Shape {
     match shape.to_lowercase().as_str() {
         "circle" => Shape::Circle,
@@ -321,6 +334,7 @@ fn parse_mask(mask: u8) -> Option<Mask> {
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "svg")]
 pub fn generate_qr_svg(content: &str, options: &QROptions) -> Result<String, JsValue> {
     let mut builder = QRBuilder::new(content.to_string());
 
@@ -400,6 +414,7 @@ pub fn generate_qr_unicode(content: &str) -> Result<String, JsValue> {
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "png")]
 pub fn generate_qr_png(content: &str, options: &PngOptions) -> Result<js_sys::Uint8Array, JsValue> {
     let mut builder = QRBuilder::new(content.to_string());
 
@@ -447,6 +462,7 @@ pub fn generate_qr_png(content: &str, options: &PngOptions) -> Result<js_sys::Ui
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "png")]
 pub fn generate_qr_png_data_uri(content: &str, options: &PngOptions) -> Result<String, JsValue> {
     let mut builder = QRBuilder::new(content.to_string());
 
@@ -494,6 +510,7 @@ pub fn generate_qr_png_data_uri(content: &str, options: &PngOptions) -> Result<S
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "styled")]
 pub struct StyledQROptions {
     width: Option<u32>,
     height: Option<u32>,
@@ -539,6 +556,7 @@ pub struct StyledQROptions {
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "styled")]
 impl StyledQROptions {
     #[wasm_bindgen(constructor)]
     pub fn new() -> Self {
@@ -847,6 +865,7 @@ impl StyledQROptions {
     }
 }
 
+#[cfg(feature = "styled")]
 fn parse_color_from_options(
     color: Option<&String>,
     gradient_type: Option<&String>,
@@ -890,6 +909,7 @@ fn parse_color_from_options(
 }
 
 #[wasm_bindgen]
+#[cfg(feature = "styled")]
 pub fn generate_qr_styled_svg(content: &str, options: &StyledQROptions) -> Result<String, JsValue> {
     let mut builder = QRBuilder::new(content.to_string());
 
