@@ -482,6 +482,7 @@ pre {
   flex-wrap: wrap;
   gap: 1rem;
   align-items: end;
+  margin-top: 0.85rem;
   margin-bottom: 1.5rem;
 }
 
