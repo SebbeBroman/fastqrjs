@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
 import solid from "vite-plugin-solid";
 
@@ -50,7 +51,7 @@ export default defineConfig({
     },
   },
   assetsInclude: ["**/*.wasm"],
-  plugins: [stubRelativeNapi(), solid({ ssr: {} })],
+  plugins: [tailwindcss(), stubRelativeNapi(), solid({ ssr: {} })],
   optimizeDeps: {
     include: ["fastqrjs", "qrcode", "qr-code-styling"],
     exclude: ["fastqrjs/wasm"],

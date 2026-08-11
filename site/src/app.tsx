@@ -42,10 +42,13 @@ export default function App() {
     <Router>
       {(props) => (
         <>
-          <header class="site-header">
-            <a href={paths()} class="brand">
+          <header class="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-canvas/80 px-4 py-3 backdrop-blur-xl sm:px-6 sm:py-4">
+            <a
+              href={paths()}
+              class="inline-flex items-center gap-2 font-mono text-lg font-semibold tracking-[-0.03em]"
+            >
               <img
-                class="brand-mark"
+                class="size-6 shrink-0 rounded-[5px]"
                 src="/favicon.svg"
                 width="28"
                 height="28"
@@ -53,7 +56,7 @@ export default function App() {
               />
               fastqrjs
             </a>
-            <nav class="nav">
+            <nav class="flex items-center gap-3 text-sm sm:gap-4 sm:text-[0.95rem] [&_a]:text-muted [&_a]:transition-colors [&_a:hover]:text-ink [&_a[aria-current='page']]:text-ink [&_a[data-active]]:text-ink">
               <a href={paths()}>Playground</a>
               <a href={paths.bench}>Bench</a>
               <a href={paths.docs}>Docs</a>
@@ -66,9 +69,9 @@ export default function App() {
               </a>
             </nav>
           </header>
-          <main class="site-main">
+          <main class="mx-auto w-[min(1120px,calc(100%-2rem))] py-8 pb-16">
             <Loading
-              fallback={<p class="loading">Loading page…</p>}
+              fallback={<p class="text-muted">Loading page…</p>}
             >
               {props.children}
             </Loading>
