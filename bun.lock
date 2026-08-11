@@ -17,9 +17,9 @@
         "wasm-pack": "0.12.1",
       },
       "optionalDependencies": {
-        "fastqrjs-darwin-arm64": "0.0.4",
-        "fastqrjs-linux-arm64-gnu": "0.0.4",
-        "fastqrjs-linux-x64-gnu": "0.0.4",
+        "fastqrjs-darwin-arm64": "0.0.5",
+        "fastqrjs-linux-arm64-gnu": "0.0.5",
+        "fastqrjs-linux-x64-gnu": "0.0.5",
       },
     },
   },

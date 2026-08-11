@@ -43,10 +43,35 @@ fn qr() -> fast_qr_core::QRCode {
 
 #[test]
 fn png_scale_2() {
-    // Scale 1 uses 1-bit grayscale which rxing struggles to scan
-    // Scale 2+ uses 8-bit grayscale which scans reliably
     let png = encode_png_with_colors(&qr(), 2, 4, None, None);
     assert_scan(&png, "png_scale_2");
+}
+
+#[test]
+fn png_scale_1_has_correct_pixel_order_and_scans() {
+    let qr = qr();
+    let quiet = 4u32;
+    let png = encode_png_with_colors(&qr, 1, quiet, None, None);
+    let img = image::load_from_memory_with_format(&png, image::ImageFormat::Png)
+        .expect("scale-1 PNG should decode")
+        .to_luma8();
+    let qr_size = qr.size as u32;
+
+    assert_eq!(img.width(), qr_size + quiet * 2);
+    assert_eq!(img.height(), qr_size + quiet * 2);
+    for y in 0..img.height() {
+        for x in 0..img.width() {
+            let inside_qr = x >= quiet && x < quiet + qr_size && y >= quiet && y < quiet + qr_size;
+            let is_dark = inside_qr && qr[(y - quiet) as usize][(x - quiet) as usize].value();
+            assert_eq!(
+                img.get_pixel(x, y).0[0],
+                if is_dark { 0 } else { 255 },
+                "wrong pixel at ({x}, {y})"
+            );
+        }
+    }
+
+    assert_scan(&png, "png_scale_1");
 }
 
 #[test]

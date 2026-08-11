@@ -178,32 +178,32 @@ fn pack_qr_row_scalar<M>(qr_row: &[M], out: &mut [u8], value: impl Fn(&M) -> boo
     while x + 8 <= qr_row.len() {
         // In 1-bit PNG: 0=black, 1=white
         // QR dark modules should be black (0), light modules white (1)
-        // First module in LSB (bit 0), last in MSB (bit 7)
+        // PNG stores the leftmost 1-bit pixel in the most-significant bit.
         let mut byte = 0xFFu8; // all white
 
         if value(&qr_row[x]) {
-            byte &= !(1 << 0); // set to black (LSB = first module)
+            byte &= !(1 << 7); // set the first (leftmost) module to black
         }
         if value(&qr_row[x + 1]) {
-            byte &= !(1 << 1);
-        }
-        if value(&qr_row[x + 2]) {
-            byte &= !(1 << 2);
-        }
-        if value(&qr_row[x + 3]) {
-            byte &= !(1 << 3);
-        }
-        if value(&qr_row[x + 4]) {
-            byte &= !(1 << 4);
-        }
-        if value(&qr_row[x + 5]) {
-            byte &= !(1 << 5);
-        }
-        if value(&qr_row[x + 6]) {
             byte &= !(1 << 6);
         }
+        if value(&qr_row[x + 2]) {
+            byte &= !(1 << 5);
+        }
+        if value(&qr_row[x + 3]) {
+            byte &= !(1 << 4);
+        }
+        if value(&qr_row[x + 4]) {
+            byte &= !(1 << 3);
+        }
+        if value(&qr_row[x + 5]) {
+            byte &= !(1 << 2);
+        }
+        if value(&qr_row[x + 6]) {
+            byte &= !(1 << 1);
+        }
         if value(&qr_row[x + 7]) {
-            byte &= !(1 << 7); // MSB = eighth module
+            byte &= !(1 << 0);
         }
 
         out[i] = byte;
@@ -216,7 +216,7 @@ fn pack_qr_row_scalar<M>(qr_row: &[M], out: &mut [u8], value: impl Fn(&M) -> boo
 
         for (bit, module) in qr_row[x..].iter().enumerate() {
             if value(module) {
-                byte &= !(1 << bit); // set to black (first module in LSB)
+                byte &= !(1 << (7 - bit));
             }
         }
 
@@ -281,10 +281,10 @@ fn repeat_byte_pattern(dst: &mut [u8], src: &[u8], repeat: usize) {
     }
 
     // Expand each byte by repeating its bits
-    // First module in LSB (bit 0), so iterate LSB to MSB
+    // Packed rows use PNG order, from the most-significant bit to the least.
     let mut bit_idx = 0;
     for &byte in src {
-        for bit in 0..8 {
+        for bit in (0..8).rev() {
             // In 1-bit PNG: 0=black, 1=white
             let is_black = (byte >> bit) & 1 == 0;
             let val = if is_black { 0 } else { 255 }; // 0=black, 255=white in 8-bit

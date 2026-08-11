@@ -15,9 +15,8 @@ build_target() {
   local target="$1"
   local extra_flags="${2:-}"
   echo "→ Building $target..."
-  (cd napi && napi build --platform --release --target "$target" $extra_flags) \
-    && echo "  ✓ $target" \
-    || echo "  ✗ $target FAILED (cross-compilation toolchain may be missing)"
+  (cd napi && napi build --platform --release --target "$target" $extra_flags)
+  echo "  ✓ $target"
 }
 
 if [[ "$FILTER" == "all" || "$FILTER" == "darwin" ]]; then
