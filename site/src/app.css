@@ -442,6 +442,11 @@ pre {
   font-size: 0.9em;
 }
 
+.docs code.language-text {
+  display: block;
+  line-height: 1;
+}
+
 .docs :not(pre) > code {
   background: #0a0c10;
   border: 1px solid var(--line);

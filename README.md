@@ -354,7 +354,7 @@ console.log(unicode); // Prints QR code in terminal
 
 **Terminal Output Preview:**
 
-```
+```text
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 █ ▄▄▄▄▄ █▄ ▄ ██ ▄▄▄▄▄ █
 █ █   █ █ ▄▄█ █ █   █ █
