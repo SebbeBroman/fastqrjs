@@ -32,23 +32,6 @@ export default defineConfig({
     fs: {
       allow: [root],
     },
-    proxy: {
-      // npmx has no CORS; same-origin proxy keeps client fetches consistent.
-      "/api/npmx": {
-        target: "https://npmx.dev",
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/npmx/, ""),
-      },
-    },
-  },
-  preview: {
-    proxy: {
-      "/api/npmx": {
-        target: "https://npmx.dev",
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/npmx/, ""),
-      },
-    },
   },
   assetsInclude: ["**/*.wasm"],
   plugins: [tailwindcss(), stubRelativeNapi(), solid({ ssr: {} })],

@@ -18,7 +18,7 @@ const SIZE_PLACEHOLDERS = ["fastqrjs", "qrcode", "qr-code-styling"] as const;
 const SUITE_PLACEHOLDERS = ["PNG", "SVG", "Styled SVG"] as const;
 
 function PackageSizeCards() {
-  // Async memo suspends into the nearest <Loading> until npmx responds.
+  // Async memo suspends until the browser has resolved current npm metadata.
   const packages = createMemo(() => fetchPackageSizes());
 
   return (
@@ -32,7 +32,7 @@ function PackageSizeCards() {
                 href={pkg.url}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`${pkg.name} on npmx (opens in a new tab)`}
+                aria-label={`${pkg.name} on npm (opens in a new tab)`}
               >
                 <span class="underline decoration-line underline-offset-4 transition-colors group-hover:decoration-accent">
                   {pkg.name}
@@ -57,9 +57,7 @@ function PackageSizeCards() {
               </div>
             </dl>
             <p class="field-note muted">
-              {pkg.source === "npmx"
-                ? `${pkg.dependencyCount} transitive deps · npmx`
-                : (pkg.note ?? "npm registry")}
+              {pkg.dependencyCount} transitive deps · npm estimate
             </p>
           </article>
         )}
@@ -86,7 +84,7 @@ function SizeSkeleton() {
                 <dd class="skeleton-line" />
               </div>
             </dl>
-            <p class="field-note muted">Fetching from npmx…</p>
+            <p class="field-note muted">Calculating from npm…</p>
           </article>
         )}
       </For>
@@ -146,9 +144,9 @@ export default function Bench() {
         Live browser benchmarks:{" "}
         <code>fastqrjs</code> vs <code>qrcode</code> and{" "}
         <code>qr-code-styling</code>. Timings run on your machine; package /
-        install sizes come from{" "}
-        <a href="https://npmx.dev" target="_blank" rel="noreferrer">
-          npmx
+        install sizes are calculated in your browser from the{" "}
+        <a href="https://registry.npmjs.org" target="_blank" rel="noreferrer">
+          npm registry
         </a>{" "}
         for the latest releases.
       </p>
@@ -170,9 +168,9 @@ export default function Bench() {
 
       <p class="field-note muted bench-footnote">
         Order: PNG → SVG → styled SVG. Relative × is vs the slowest library in
-        that suite. Sizes from npmx install-size (package + transitive install).
-        Loop live keeps adding batch iterations to the same totals. Results vary
-        by device and browser.
+        that suite. Install size is an unpacked-metadata estimate for Linux x64,
+        cached in this browser for one hour. Loop live keeps adding batch
+        iterations to the same totals. Results vary by device and browser.
       </p>
     </section>
   );
