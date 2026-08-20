@@ -1,8 +1,8 @@
 import { bench, run } from "mitata";
 import QRCode from "qrcode";
-import * as napi from "./napi/index.js";
+import * as napi from "../napi/index.js";
 
-const wasmModule = await import("./wasm/index.js");
+const wasmModule = await import("../wasm/full/index.js");
 await wasmModule.default();
 const wasm = wasmModule;
 

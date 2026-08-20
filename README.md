@@ -534,71 +534,71 @@ const pngData = resvg.render();
 
 ## Performance
 
-All benchmarks run on Apple M1 Pro, Bun 1.3.10 runtime.
+All benchmarks run on Apple M1 Pro, Bun 1.3.14 runtime.
 
 ### Native Bindings (NAPI) Benchmarks
 
 | Operation                    | Average Time | Notes                         |
 | ---------------------------- | ------------ | ----------------------------- |
 | **SVG Generation**           |              |                               |
-| Simple (basic shapes/colors) | 45-93 µs     | Fast path for simple styling  |
-| Styled (advanced)            | 68-85 µs     | With gradients, corners, etc. |
+| Simple (basic shapes/colors) | 43-69 µs     | Fast path for simple styling  |
+| Styled (advanced)            | 45-129 µs    | With gradients, corners, etc. |
 | **PNG Generation**           |              |                               |
-| Scale 1 (1-bit B/W)          | 38 µs        | Fastest - 1-bit grayscale     |
-| Scale 10                     | 118 µs       | 290×290px typical output      |
-| Scale 20                     | 342 µs       | 580×580px                     |
-| Scale 50                     | 1.89 ms      | 1450×1450px large output      |
-| Colored RGB scale 10         | 117 µs       | Custom dark/light colors      |
-| Colored RGB scale 20         | 342 µs       | Custom colors at scale 20     |
+| Scale 1 (1-bit B/W)          | 45 µs        | Fastest - 1-bit grayscale     |
+| Scale 10                     | 682 µs       | 290×290px typical output      |
+| Scale 20                     | 2.51 ms      | 580×580px                     |
+| Scale 50                     | 15.3 ms      | 1450×1450px large output      |
+| Colored RGB scale 10         | 2.22 ms      | Custom dark/light colors      |
+| Colored RGB scale 20         | 8.28 ms      | Custom colors at scale 20     |
 | **Data Operations**          |              |                               |
-| Matrix (2D array)            | 46 µs        | For custom rendering          |
-| Data (flat array)            | 45 µs        | Row-major boolean array       |
-| Unicode/Terminal             | 39 µs        | Block character output        |
+| Matrix (2D array)            | 55 µs        | For custom rendering          |
+| Data (flat array)            | 53 µs        | Row-major boolean array       |
+| Unicode/Terminal             | 46 µs        | Block character output        |
 | **Data URI**                 |              |                               |
-| PNG to base64                | 120 µs       | Ready for `<img>` tags        |
+| PNG to base64                | 721 µs       | Ready for `<img>` tags        |
 
 ### vs `qrcode` npm package (Pure JavaScript)
 
 | Operation      | fastqrjs (native) | qrcode (npm) | Speedup         |
 | -------------- | ----------------- | ------------ | --------------- |
-| **SVG**        | 61 µs             | 86 µs        | **1.4× faster** |
-| **PNG Buffer** | 352 µs            | 2.58 ms      | **7.3× faster** |
-| **Data URI**   | 380 µs            | 2.54 ms      | **6.7× faster** |
+| **SVG**        | 45 µs             | 102 µs       | **2.3× faster** |
+| **PNG Buffer** | 359 µs            | 2.85 ms      | **7.9× faster** |
+| **Data URI**   | 370 µs            | 2.96 ms      | **8.0× faster** |
+
+PNG comparison uses ~200px output (`width: 200`, `quietZone: 4` on both). `scale: 20` is a 660px image, not 200px.
 
 ### PNG Scale Comparison: fastqrjs vs qrcode
 
 | Scale          | fastqrjs (native) | qrcode (npm) | Speedup         |
 | -------------- | ----------------- | ------------ | --------------- |
-| 1 (29×29px)    | 39 µs             | 265 µs       | **6.8× faster** |
-| 4 (116×116px)  | 54 µs             | 973 µs       | **18× faster**  |
-| 10 (290×290px) | 119 µs            | 4.82 ms      | **40× faster**  |
-| 20 (580×580px) | 348 µs            | 17.82 ms     | **51× faster**  |
-
-The performance advantage increases dramatically with output size due to fastqrjs's optimized Rust-based PNG encoder.
+| 1 (29×29px)    | 42 µs             | 1.29 ms      | **31× faster**  |
+| 4 (116×116px)  | 264 µs            | 1.61 ms      | **6.1× faster** |
+| 10 (290×290px) | 795 µs            | 7.39 ms      | **9.3× faster** |
+| 20 (580×580px) | 2.71 ms           | 18.55 ms     | **6.8× faster** |
 
 ### Styled QR Code Comparison
 
 Comparison with `@loskir/styled-qr-code-node` for styled SVG generation:
 
-| Style          | fastqrjs (NAPI) | styled-qr-code-node | Speedup             |
-| -------------- | --------------- | ------------------- | ------------------- |
-| Square dots    | 68 µs           | 2.28 ms             | **33× faster**      |
-| Rounded dots   | 83 µs           | 13.28 ms            | **160× faster**     |
-| Circular dots  | 67 µs           | 42.21 ms            | **630× faster**     |
-| With gradients | 70-85 µs        | 12-14 ms            | **140-180× faster** |
+| Style          | fastqrjs (NAPI) | styled-qr-code-node | Speedup        |
+| -------------- | --------------- | ------------------- | -------------- |
+| Square dots    | 74 µs           | 3.01 ms             | **41× faster** |
+| Rounded dots   | 229 µs          | 13.02 ms            | **57× faster** |
+| Circular dots  | 68 µs           | 53.24 ms            | **790× faster** |
+| With gradients | 84 µs           | 5.52 ms             | **65× faster** |
 
 ### Native vs WebAssembly
 
-| Operation           | NAPI (Native) | WASM   | Overhead |
-| ------------------- | ------------- | ------ | -------- |
-| SVG                 | 59 µs         | 68 µs  | +15%     |
-| Styled SVG (square) | 68 µs         | 87 µs  | +28%     |
-| Matrix              | 46 µs         | 44 µs  | Similar  |
-| Data                | 44 µs         | 44 µs  | Similar  |
-| Unicode             | 39 µs         | 41 µs  | +5%      |
-| PNG scale 10        | 117 µs        | 215 µs | +84%     |
-| PNG scale 1         | 38 µs         | 44 µs  | +16%     |
-| Data URI            | 123 µs        | 157 µs | +28%     |
+| Operation           | NAPI (Native) | WASM    | Overhead |
+| ------------------- | ------------- | ------- | -------- |
+| SVG                 | 43 µs         | 56 µs   | +31%     |
+| Styled SVG (square) | 46 µs         | 59 µs   | +30%     |
+| Matrix              | 55 µs         | 56 µs   | Similar  |
+| Data                | 61 µs         | 67 µs   | +9%      |
+| Unicode             | 48 µs         | 55 µs   | +14%     |
+| PNG scale 10        | 716 µs        | 2.65 ms | +270%    |
+| PNG scale 1         | 42 µs         | 81 µs   | +95%     |
+| Data URI            | 747 µs        | 1.02 ms | +37%     |
 
 **Note**: Native bindings provide the best performance, especially for PNG generation where encoding overhead is significant. WASM is still very fast and provides excellent browser compatibility.
 

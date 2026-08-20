@@ -1,8 +1,8 @@
 import { bench, run } from "mitata";
 import QRCode from "qrcode";
-import * as napi from "./napi/index.js";
+import * as napi from "../napi/index.js";
 
-const wasmModule = await import("./wasm/index.js");
+const wasmModule = await import("../wasm/smol/index.js");
 await wasmModule.default();
 const wasm = wasmModule;
 
@@ -27,7 +27,7 @@ bench("PNG buffer (scale=1) - NAPI (native)", () => {
 bench("PNG buffer (scale=1) - WASM", () => {
   const opts = new wasm.PngOptions();
   opts.scale = 1;
-  opts.quietZone = 1;
+  opts.quiet_zone = 1;
   wasm.generate_qr_png(testContent, opts);
 });
 
@@ -47,7 +47,7 @@ bench("Data URI (scale=1) - NAPI (native)", () => {
 bench("Data URI (scale=1) - WASM", () => {
   const opts = new wasm.PngOptions();
   opts.scale = 1;
-  opts.quietZone = 1;
+  opts.quiet_zone = 1;
   wasm.generate_qr_png_data_uri(testContent, opts);
 });
 

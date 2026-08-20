@@ -16,7 +16,7 @@ import {
   type BenchSuiteProgress,
 } from "~/lib/bench-runner";
 
-const SUITE_ORDER: BenchId[] = ["png", "svg", "styled-svg"];
+const SUITE_ORDER: BenchId[] = ["png", "styled-svg"];
 
 function formatRelative(ops: number, baselineOps: number): string {
   if (!baselineOps || !ops) return "—";
@@ -159,6 +159,7 @@ export default function BenchLive() {
   const grandTotalOps = createMemo(() =>
     results().reduce((sum, r) => sum + r.samples, 0),
   );
+  const hasResults = createMemo(() => results().length > 0);
 
   return (
     <div class="bench-live-slot">
@@ -213,9 +214,9 @@ export default function BenchLive() {
         <p class="bench-status" aria-live="polite">
           <span class="bench-status-line">{status()}</span>
           <span class="bench-status-line bench-progress">
-            <Show when={progress()} fallback={"\u00a0"}>
-              {(p) => `${p().label}/${LIB_LABELS[p().lib]}`}
-            </Show>
+            {progress()
+              ? `${progress()!.label}/${LIB_LABELS[progress()!.lib]}`
+              : "\u00a0"}
           </span>
           <span class="bench-status-line bench-progress">
             {grandTotalOps().toLocaleString()} ops
@@ -225,7 +226,7 @@ export default function BenchLive() {
 
       <h2 class="bench-section-title">Throughput</h2>
       <Show
-        when={results().length > 0}
+        when={hasResults()}
         fallback={
           <div class="bench-suites">
             <For each={SUITE_ORDER}>

@@ -28,7 +28,7 @@ bun run deploy # upload dist/client with Workers Static Assets
 - Depends on `fastqrjs` from the npm registry (see `package.json`).
 - Native NAPI bindings are stubbed in Vite — browsers use the package WASM fallback.
 - Requires `fastqrjs@0.0.3+` from the registry (0.0.2 shipped mismatched WASM glue).
-- Favicon / brand mark is a styled QR for `https://fastqrjs.com`, generated via `bun run brand` (also runs on `predev` / `prebuild`).
+- Favicon, apple-touch icon, Open Graph image, and web manifest are generated from a styled QR for `https://fastqrjs.com` via `bun run brand` (also runs on `predev` / `prebuild`). The bench OG chart times PNG vs `qrcode` on Node and styled SVG vs `qr-code-styling` in Chromium (`playwright-core` + system Chrome). Set `SKIP_BROWSER_BENCH=1` to reuse `src/generated/og-bench-styled.json`.
 - Package sizes are calculated from npm metadata during `prebuild` and embedded in the prerendered `/bench` HTML. No visitor makes npm API requests.
 
 ## Deployment

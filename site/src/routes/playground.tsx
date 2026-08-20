@@ -285,11 +285,11 @@ export default function Playground() {
 
   return (
     <section>
-      <h1 class="page-title">QR playground</h1>
+      <h1 class="page-title">Generate styled QR codes</h1>
       <p class="page-lead">
-        Exercise the published <code>fastqrjs</code> package in the browser
-        (WASM). Styled SVG options — dots, corners, gradients, transparent
-        backgrounds, and center images.
+        Design branded QR codes in the browser — dots, corners, gradients,
+        logos, and transparent backgrounds. Copy the options into{" "}
+        <code>fastqrjs</code> for native Node or WASM.
       </p>
 
       <div class="playground">

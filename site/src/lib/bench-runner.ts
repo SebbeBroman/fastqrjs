@@ -2,7 +2,7 @@ import { generateSvg, generateDataUri } from "fastqrjs";
 import QRCode from "qrcode";
 import QRCodeStyling from "qr-code-styling";
 
-export type BenchId = "png" | "svg" | "styled-svg";
+export type BenchId = "png" | "styled-svg";
 
 export type BenchLib = "fastqrjs" | "qrcode" | "qr-code-styling";
 
@@ -141,18 +141,6 @@ const CASES: Case[] = [
     run: pngQrcode,
   },
   {
-    id: "svg",
-    label: "SVG",
-    lib: "fastqrjs",
-    run: plainSvgFastqrjs,
-  },
-  {
-    id: "svg",
-    label: "SVG",
-    lib: "qrcode",
-    run: plainSvgQrcode,
-  },
-  {
     id: "styled-svg",
     label: "Styled SVG",
     lib: "fastqrjs",
@@ -250,7 +238,6 @@ export async function runBenchmarkBatch(options: {
 
 export const BENCH_LABELS: Record<BenchId, string> = {
   png: "PNG",
-  svg: "SVG",
   "styled-svg": "Styled SVG",
 };
 

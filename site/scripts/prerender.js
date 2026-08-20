@@ -26,13 +26,7 @@ for (const route of routes) {
     throw new Error(`Prerender failed for ${route}: ${response.status}`);
   }
 
-  let html = await response.text();
-  if (!html.includes('rel="icon"')) {
-    html = html.replace(
-      /<head([^>]*)>/i,
-      '<head$1><link rel="icon" href="/favicon.svg" type="image/svg+xml">',
-    );
-  }
+  const html = await response.text();
 
   const filePath =
     route === "/"

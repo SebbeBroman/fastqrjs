@@ -110,14 +110,13 @@ export default function Bench() {
     <section class="bench">
       <h1 class="page-title">Bench</h1>
       <p class="page-lead">
-        Live browser benchmarks:{" "}
-        <code>fastqrjs</code> vs <code>qrcode</code> and{" "}
-        <code>qr-code-styling</code>. Timings run on your machine; package /
-        install sizes are calculated during each site build from the{" "}
+        Fast QR codes for JavaScript that run anywhere — native Node and WASM.
+        Live browser timings vs <code>qrcode</code> and{" "}
+        <code>qr-code-styling</code>; package / install sizes come from the{" "}
         <a href="https://registry.npmjs.org" target="_blank" rel="noreferrer">
           npm registry
         </a>{" "}
-        for the latest releases.
+        at each site build.
       </p>
 
       <h2 class="bench-section-title">Latest package sizes</h2>
@@ -127,11 +126,8 @@ export default function Bench() {
       <BenchLive fallback={<LiveSkeleton />} />
 
       <p class="field-note muted bench-footnote">
-        Order: PNG → SVG → styled SVG. Relative × is vs the slowest library in
+        Relative × is vs the slowest library in
         that suite. Install size is an unpacked-metadata estimate for Linux x64.
-        The static snapshot refreshes on deploy and weekly. Loop live keeps
-        adding batch iterations to the same totals. Results vary by device and
-        browser.
       </p>
     </section>
   );

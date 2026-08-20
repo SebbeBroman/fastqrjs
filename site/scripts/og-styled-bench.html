@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>og styled bench</title>
+    <script src="/nm/qr-code-styling/lib/qr-code-styling.js"></script>
+  </head>
+  <body>
+    <script type="module">
+      import { generateSvg } from "/nm/fastqrjs/dist/browser.js";
+
+      const CONTENT = "https://fastqrjs.com/bench";
+      const SIZE = 200;
+      const MARGIN = 2;
+      const WARMUP = 6;
+      const ITERATIONS = 24;
+      const QRCodeStyling = window.QRCodeStyling;
+
+      const styledOpts = {
+        width: SIZE,
+        height: SIZE,
+        type: "svg",
+        data: CONTENT,
+        margin: MARGIN,
+        qrOptions: { errorCorrectionLevel: "M" },
+        dotsOptions: { type: "rounded", color: "#0c0e12" },
+        cornersSquareOptions: { type: "extra-rounded", color: "#0c0e12" },
+        cornersDotOptions: { type: "dot", color: "#0c0e12" },
+        backgroundOptions: { color: "#ffffff" },
+      };
+
+      function styledFq() {
+        return generateSvg(CONTENT, {
+          width: SIZE,
+          margin: MARGIN,
+          dots: { type: "rounded", color: "#0c0e12" },
+          cornersSquare: { type: "rounded", color: "#0c0e12" },
+          cornersDot: { type: "dot", color: "#0c0e12" },
+          background: { color: "#ffffff" },
+        });
+      }
+
+      function styledQs() {
+        return new QRCodeStyling(styledOpts).getRawData("svg");
+      }
+
+      async function timeMs(fn, warmup, iterations) {
+        for (let i = 0; i < warmup; i++) await fn();
+        const start = performance.now();
+        for (let i = 0; i < iterations; i++) await fn();
+        return (performance.now() - start) / iterations;
+      }
+
+      try {
+        if (typeof QRCodeStyling !== "function") {
+          throw new Error("qr-code-styling did not attach to window");
+        }
+        await styledFq();
+        const fqMs = await timeMs(styledFq, WARMUP, ITERATIONS);
+        const qsMs = await timeMs(styledQs, WARMUP, ITERATIONS);
+        window.__ogStyledBench = {
+          fqOps: fqMs > 0 ? 1000 / fqMs : 0,
+          qsOps: qsMs > 0 ? 1000 / qsMs : 0,
+        };
+      } catch (err) {
+        window.__ogStyledBench = {
+          error: err instanceof Error ? err.message : String(err),
+        };
+      }
+    </script>
+  </body>
+</html>

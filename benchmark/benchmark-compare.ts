@@ -19,9 +19,10 @@ bench("qrcode (npm) - toBuffer", async () => {
   });
 });
 
-// fastqrjs native - PNG generation (scale ~20 for ~200px)
+// Match qrcode's ~200px canvas. `scale: 20` is not 200px — with quiet
+// zone 4 it is 660px (version-2 modules + margin, times 20).
 bench("fastqrjs (native) - generateQrPng", () => {
-  generateQrPng(testContent, { scale: 20, quietZone: 4 });
+  generateQrPng(testContent, { width: 200, quietZone: 4 });
 });
 
 // qrcode npm package - toString (SVG generation)
@@ -49,7 +50,7 @@ bench("qrcode (npm) - toDataURL", async () => {
 
 // fastqrjs native - data URI generation
 bench("fastqrjs (native) - generateQrPngDataUri", () => {
-  generateQrPngDataUri(testContent, { scale: 20, quietZone: 4 });
+  generateQrPngDataUri(testContent, { width: 200, quietZone: 4 });
 });
 
 await run();

@@ -2,7 +2,7 @@ import { bench, run } from "mitata";
 import QRCode from "qrcode";
 import * as napi from "../napi/index.js";
 
-const wasmModule = await import("../wasm/index.js");
+const wasmModule = await import("../wasm/smol/index.js");
 await wasmModule.default();
 const wasm = wasmModule;
 
@@ -18,7 +18,7 @@ bench("PNG scale 1 - NAPI", () => {
 bench("PNG scale 1 - WASM", () => {
   const opts = new wasm.PngOptions();
   opts.scale = 1;
-  opts.quietZone = 4;
+  opts.quiet_zone = 4;
   wasm.generate_qr_png(testContent, opts);
 });
 
@@ -34,7 +34,7 @@ bench("PNG scale 4 - NAPI", () => {
 bench("PNG scale 4 - WASM", () => {
   const opts = new wasm.PngOptions();
   opts.scale = 4;
-  opts.quietZone = 4;
+  opts.quiet_zone = 4;
   wasm.generate_qr_png(testContent, opts);
 });
 
@@ -50,7 +50,7 @@ bench("PNG scale 10 - NAPI", () => {
 bench("PNG scale 10 - WASM", () => {
   const opts = new wasm.PngOptions();
   opts.scale = 10;
-  opts.quietZone = 4;
+  opts.quiet_zone = 4;
   wasm.generate_qr_png(testContent, opts);
 });
 
@@ -66,7 +66,7 @@ bench("PNG scale 20 - NAPI", () => {
 bench("PNG scale 20 - WASM", () => {
   const opts = new wasm.PngOptions();
   opts.scale = 20;
-  opts.quietZone = 4;
+  opts.quiet_zone = 4;
   wasm.generate_qr_png(testContent, opts);
 });
 

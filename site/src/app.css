@@ -404,7 +404,24 @@
   }
 
   .docs pre {
-    @apply overflow-x-auto rounded-lg border border-line bg-[#0a0c10] px-4 py-3 text-sm;
+    @apply overflow-x-auto rounded-lg border border-line bg-[#0a0c10] px-4 py-3 text-sm leading-relaxed text-[#c9d2de];
+  }
+
+  .docs pre.docs-code[data-lang] {
+    @apply pt-8;
+  }
+
+  .docs pre.docs-code[data-lang]::before {
+    content: attr(data-lang);
+    @apply absolute top-2.5 left-3 font-mono text-[0.65rem] font-semibold tracking-[0.1em] text-muted uppercase;
+  }
+
+  .docs pre.docs-code {
+    @apply relative;
+  }
+
+  .docs pre ::selection {
+    background: color-mix(in srgb, var(--color-accent) 28%, transparent);
   }
 
   .docs code {
@@ -417,6 +434,64 @@
 
   .docs :not(pre) > code {
     @apply rounded border border-line bg-[#0a0c10] px-1.5 py-0.5;
+    color: color-mix(in srgb, var(--color-accent) 38%, var(--color-ink));
+  }
+
+  .docs .hljs-keyword,
+  .docs .hljs-built_in {
+    @apply text-accent;
+  }
+
+  .docs .hljs-string,
+  .docs .hljs-regexp,
+  .docs .hljs-addition {
+    color: #8ec8ff;
+  }
+
+  .docs .hljs-comment,
+  .docs .hljs-quote {
+    @apply text-muted italic;
+  }
+
+  .docs .hljs-number,
+  .docs .hljs-literal {
+    color: #ffb454;
+  }
+
+  .docs .hljs-type,
+  .docs .hljs-class .hljs-title,
+  .docs .hljs-title.class_ {
+    color: #c4f07a;
+  }
+
+  .docs .hljs-title.function_,
+  .docs .hljs-title,
+  .docs .hljs-section {
+    @apply text-ink;
+  }
+
+  .docs .hljs-attr,
+  .docs .hljs-attribute,
+  .docs .hljs-property,
+  .docs .hljs-variable,
+  .docs .hljs-template-variable {
+    color: #d2dbe8;
+  }
+
+  .docs .hljs-params,
+  .docs .hljs-subst {
+    color: #c9d2de;
+  }
+
+  .docs .hljs-punctuation,
+  .docs .hljs-operator,
+  .docs .hljs-meta,
+  .docs .hljs-symbol {
+    @apply text-muted;
+  }
+
+  .docs .hljs-deletion {
+    @apply text-danger;
   }
 
   .docs blockquote {
