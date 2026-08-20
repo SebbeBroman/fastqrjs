@@ -54,6 +54,7 @@ async function fetchPackument(name: string): Promise<NpmPackument | null> {
 
   const request = fetch(registryUrl(name), {
     headers: { Accept: "application/vnd.npm.install-v1+json" },
+    signal: AbortSignal.timeout(15_000),
   })
     .then(async (response) => {
       if (response.status === 404) return null;

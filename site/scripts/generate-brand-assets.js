@@ -10,10 +10,29 @@ import { generateSvg, generateDataUri } from "fastqrjs";
 import QRCode from "qrcode";
 import { Resvg } from "@resvg/resvg-js";
 import { PAGE_META, SITE_NAME, DEFAULT_DESCRIPTION } from "./social-meta.js";
+import { useCommittedArtifacts } from "./ci-env.js";
 
 const siteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = path.join(siteRoot, "public");
 const fontDir = path.join(siteRoot, ".cache", "fonts");
+const requiredPublic = [
+  "favicon.svg",
+  "apple-touch-icon.png",
+  "icon-512.png",
+  "site.webmanifest",
+  ...Object.values(PAGE_META).map((page) => page.image.replace(/^\//, "")),
+];
+
+if (useCommittedArtifacts()) {
+  const missing = requiredPublic.filter(
+    (file) => !existsSync(path.join(publicDir, file)),
+  );
+  if (missing.length === 0) {
+    console.log("CI: using committed brand assets");
+    process.exit(0);
+  }
+  console.warn(`CI: generating brand assets (missing ${missing.join(", ")})`);
+}
 
 const CANVAS = "#0c0e12";
 const PANEL = "#10141b";
@@ -52,7 +71,9 @@ async function ensureFonts() {
   for (const font of FONTS) {
     const dest = path.join(fontDir, font.file);
     if (!existsSync(dest)) {
-      const response = await fetch(font.url);
+      const response = await fetch(font.url, {
+        signal: AbortSignal.timeout(20_000),
+      });
       if (!response.ok) {
         throw new Error(`Failed to download ${font.file}: ${response.status}`);
       }
@@ -285,9 +306,18 @@ function readStyledSnapshot() {
 
 async function snapshotStyledBrowser() {
   const cached = readStyledSnapshot();
-  if (process.env.SKIP_BROWSER_BENCH === "1") {
-    if (cached?.fqOps && cached?.qsOps) return cached;
-    throw new Error("SKIP_BROWSER_BENCH=1 but no og-bench-styled.json cache");
+  const skipBrowser =
+    process.env.SKIP_BROWSER_BENCH === "1" || useCommittedArtifacts();
+  if (skipBrowser) {
+    if (cached?.fqOps && cached?.qsOps) {
+      if (useCommittedArtifacts()) {
+        console.log("CI: using committed styled-bench snapshot");
+      }
+      return cached;
+    }
+    throw new Error(
+      "no og-bench-styled.json cache; run `bun run brand` locally and commit it",
+    );
   }
 
   try {
