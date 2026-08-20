@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const napiStub = fileURLToPath(new URL("./src/lib/napi-stub.js", import.meta.url));
@@ -34,7 +34,7 @@ export default defineConfig({
     },
   },
   assetsInclude: ["**/*.wasm"],
-  plugins: [tailwindcss(), stubRelativeNapi(), solid({ ssr: {} })],
+  plugins: [tailwindcss(), stubRelativeNapi(), solid({ start: true, ssr: true })],
   optimizeDeps: {
     include: ["fastqrjs", "qrcode", "qr-code-styling"],
     exclude: ["fastqrjs/wasm"],
